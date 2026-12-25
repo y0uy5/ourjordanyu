@@ -2384,7 +2384,7 @@
             const id = doc.id;
             const requests = Array.isArray(item.requests) ? item.requests : (item.requesterPhone ? [item.requesterPhone] : []);
             const reqCount = requests.length;
-            const createdDate = item.createdAt && typeof item.createdAt.toDate === 'function'
+          
   const createdDate = item.createdAt && typeof item.createdAt.toDate === 'function'
   ? item.createdAt.toDate().toLocaleDateString('en-GB', {
       year: 'numeric',
