@@ -2384,6 +2384,13 @@
             const id = doc.id;
             const requests = Array.isArray(item.requests) ? item.requests : (item.requesterPhone ? [item.requesterPhone] : []);
             const reqCount = requests.length;
+            const createdDate = item.createdAt && typeof item.createdAt.toDate === 'function'
+  ? item.createdAt.toDate().toLocaleDateString('ar-JO', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    })
+  : (item.createdAt || 'غير محدد');
 
             html += `
               <div style="background: white; border-radius: 14px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); padding: 1.2rem; display: flex; flex-direction: column; justify-content: space-between;">
