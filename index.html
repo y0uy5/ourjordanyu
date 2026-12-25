@@ -2385,10 +2385,11 @@
             const requests = Array.isArray(item.requests) ? item.requests : (item.requesterPhone ? [item.requesterPhone] : []);
             const reqCount = requests.length;
             const createdDate = item.createdAt && typeof item.createdAt.toDate === 'function'
-  ? item.createdAt.toDate().toLocaleDateString('ar-JO', {
+  const createdDate = item.createdAt && typeof item.createdAt.toDate === 'function'
+  ? item.createdAt.toDate().toLocaleDateString('en-GB', {
       year: 'numeric',
-      month: 'short',
-      day: 'numeric'
+      month: '2-digit',
+      day: '2-digit'
     })
   : (item.createdAt || 'غير محدد');
 
