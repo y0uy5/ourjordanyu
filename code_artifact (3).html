@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محاكي الخطة الدراسية – قسم الإذاعة والتلفزيون (جامعة اليرموك)</title>
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            yu: {
+              bg: '#18191a',
+              card: '#242526',
+              elevated: '#303133',
+              border: '#3a3b3c',
+              text: '#e4e6eb',
+              muted: '#b0b3b8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-page: #f3f4f6;
+      --bg-card: #ffffff;
+      --bg-elevated: #f9fafb;
+      --border-color: #e5e7eb;
+      --text-primary: #111827;
+      --text-muted: #6b7280;
+    }
+    html.dark {
+      --bg-page: #18191a;
+      --bg-card: #242526;
+      --bg-elevated: #303133;
+      --border-color: #3a3b3c;
+      --text-primary: #e4e6eb;
+      --text-muted: #b0b3b8;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+    }
+    .surface-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+    }
+    .text-muted {
+      color: var(--text-muted);
+    }
+    .code-badge {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle category accents */
+    .cat-uni_req  { border-right: 4px solid #6366f1; }
+    .cat-uni_elec { border-right: 4px solid #a855f7; }
+    .cat-col_req  { border-right: 4px solid #0ea5e9; }
+    .cat-col_elec { border-right: 4px solid #14b8a6; }
+    .cat-dept_req { border-right: 4px solid #10b981; }
+    .cat-dept_elec{ border-right: 4px solid #f59e0b; }
+
+    /* Hover chain highlight */
+    .course-chip {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .course-chip.highlight-self {
+      box-shadow: 0 0 0 2px #10b981;
+      transform: translateY(-1px);
+    }
+    .course-chip.highlight-prereq {
+      box-shadow: 0 0 0 2px #3b82f6;
+      background-color: rgba(59, 130, 246, 0.12) !important;
+    }
+    .course-chip.highlight-unlock {
+      box-shadow: 0 0 0 2px #10b981;
+      background-color: rgba(16, 185, 129, 0.12) !important;
+    }
+    .course-chip.highlight-dim {
+      opacity: 0.45;
+    }
+    .course-chip.has-error {
+      box-shadow: 0 0 0 2px #ef4444;
+      background-color: rgba(239, 68, 68, 0.12) !important;
+    }
+
+    /* Drag and drop visual cues */
+    .drop-active {
+      border-color: #10b981 !important;
+      background-color: rgba(16, 185, 129, 0.08) !important;
+    }
+    .semester-active {
+      box-shadow: 0 0 0 2px #10b981;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.4);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.65);
+    }
+
+    /* Print Stylesheet */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      html, body, html.dark, html.dark body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .surface-card, .surface-elevated {
+        background: #ffffff !important;
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+      }
+      .print-full {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .print-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+      }
+      .year-block {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 10px;
+      }
+      .text-muted {
+        color: #4b5563 !important;
+      }
+    }
+    .print-only {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="surface-card sticky top-0 z-30 border-x-0 border-t-0 shadow-sm no-print">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-md shrink-0">
+          <!-- TV/Broadcast icon -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <polyline points="17 2 12 7 7 2"></polyline>
+            <circle cx="9" cy="14" r="2"></circle>
+            <line x1="15" y1="12" x2="18" y2="12"></line>
+            <line x1="15" y1="16" x2="18" y2="16"></line>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight truncate">
+            محاكي الخطة الدراسية – قسم الإذاعة والتلفزيون
+          </h1>
+          <p class="text-xs text-muted flex flex-wrap items-center gap-2 mt-0.5">
+            <span>جامعة اليرموك • كلية الإعلام</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+              المسار المنفرد فقط (132 ساعة) — مرجع التخطيط الأوّلي؛ يُرجع دائماً إلى SIS للتثبّت النهائي
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Header Actions -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnOpenPrior" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          <span>المواد المنجزة مسبقاً</span>
+          <span id="priorBadgeCount" class="px-1.5 py-0.5 rounded-md bg-white/20 text-[11px] code-badge">0</span>
+        </button>
+
+        <button id="btnLoadPreset" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold surface-elevated hover:border-emerald-500 transition">
+          <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span>تعبئة الخطة الاسترشادية</span>
+        </button>
+
+        <button id="btnThemeToggle" title="تبديل الوضع الليلي / النهاري" class="p-2 rounded-xl surface-elevated hover:border-emerald-500 transition">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="iconSun" class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="iconMoon" class="w-5 h-5 text-slate-600 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Print-only Header -->
+  <div class="print-only mb-4 border-b-2 border-emerald-600 pb-2">
+    <h1 class="text-xl font-extrabold">محاكي الخطة الدراسية – قسم الإذاعة والتلفزيون (جامعة اليرموك)</h1>
+    <p class="text-xs text-gray-600">المسار المنفرد (132 ساعة معتمدة) — مرجع التخطيط الأوّلي؛ يُرجع دائماً إلى SIS للتثبّت النهائي.</p>
+    <p id="printSummaryLine" class="text-xs font-bold mt-1"></p>
+  </div>
+
+  <!-- ==================== MAIN CONTAINER ==================== -->
+  <main class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 space-y-4 print-full">
+
+    <!-- DASHBOARD SUMMARY -->
+    <section class="surface-card rounded-2xl p-4 shadow-sm space-y-3 no-print">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Progress Bar -->
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-sm font-bold">التقدم الإجمالي نحو التخرج</span>
+            <span class="text-sm font-extrabold code-badge">
+              <span id="totalHoursText" class="text-emerald-500">0</span>
+              <span class="text-muted"> / 132 ساعة</span>
+              <span id="totalSplitText" class="text-xs font-normal text-muted mr-2"></span>
+            </span>
+          </div>
+          <div class="w-full h-3.5 rounded-full bg-gray-200 dark:bg-[#303133] overflow-hidden flex">
+            <div id="barCompleted" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%" title="ساعات منجزة مسبقاً"></div>
+            <div id="barPlanned" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%" title="ساعات مخططة في الفصول"></div>
+          </div>
+          <div class="flex items-center gap-4 mt-1.5 text-[11px] text-muted">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600"></span> منجزة مسبقاً</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span> مخططة بالفصول</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500"></span> أونلاين</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span> صيفي / تدريب</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-500"></span> مخالفة / مقفل</span>
+          </div>
+        </div>
+
+        <!-- Target Graduation Widget -->
+        <div class="surface-elevated rounded-xl p-3 lg:w-[440px] shrink-0 space-y-2">
+          <div class="flex flex-wrap items-center gap-2 justify-between">
+            <label for="targetGradSelect" class="text-xs font-bold">هدف التخرج:</label>
+            <select id="targetGradSelect" class="text-xs font-semibold rounded-lg px-2 py-1 surface-card outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 justify-between">
+            <label for="startTermSelect" class="text-xs text-muted">بداية التخطيط:</label>
+            <select id="startTermSelect" class="text-xs font-semibold rounded-lg px-2 py-1 surface-card outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+          <p id="targetGradOutput" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- 6 Category Pills -->
+      <div id="categoryPills" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
+
+      <!-- Utility Actions Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border-color);">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnOpenSettings" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold surface-elevated hover:border-emerald-500 transition">
+            <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            إعدادات وسقف الساعات
+          </button>
+          <button id="btnOpenOnline" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold surface-elevated hover:border-blue-500 transition">
+            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            مراجعة المواد / الأونلاين
+          </button>
+          <button id="btnCopyPlan" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold surface-elevated hover:border-emerald-500 transition">
+            <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            نسخ ملخص الخطة
+          </button>
+          <button id="btnPrint" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold surface-elevated hover:border-emerald-500 transition">
+            <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            طباعة / حفظ PDF
+          </button>
+        </div>
+
+        <button id="btnClearPlan" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-red-500 hover:bg-red-500/10 border border-red-500/30 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4a1 1 0 011-1h2a1 1 0 011 1v2"/></svg>
+          تفريغ الخطة
+        </button>
+      </div>
+    </section>
+
+    <!-- ERROR SUMMARY BANNER -->
+    <div id="errorBanner" class="hidden rounded-2xl p-3.5 border border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400 no-print">
+      <div class="flex items-start gap-2">
+        <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-bold">تنبيهات تعارض في الخطة الحالية (<span id="errorCount">0</span>):</p>
+          <ul id="errorList" class="mt-1 space-y-1 text-xs"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPLETION CELEBRATION BANNER -->
+    <div id="celebrationBanner" class="hidden rounded-2xl p-4 border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🎓</span>
+          <div>
+            <p class="text-sm font-extrabold">مبارك! خطتك مكتملة 100% (132 / 132 ساعة معتمدة) وبدون أي مخالفات.</p>
+            <p class="text-xs opacity-90">يمكنك نسخ ملخص الخطة أو طباعتها كملف PDF للاحتفاظ بها وقت التسجيل.</p>
+          </div>
+        </div>
+        <button onclick="document.getElementById('btnPrint').click()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">طباعة الخطة</button>
+      </div>
+    </div>
+
+    <!-- WORKSPACE: RIGHT SIDEBAR + LEFT TIMELINE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- SIDEBAR: REMAINING COURSES (Desktop sticky, hidden on print) -->
+      <aside class="lg:col-span-4 xl:col-span-3 surface-card rounded-2xl p-3.5 lg:sticky lg:top-[84px] lg:max-h-[calc(100vh-100px)] flex flex-col gap-3 no-print">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold">المساقات المتبقية</h2>
+            <p class="text-[11px] text-muted">
+              الفصل النشط: <span id="activeTermLabel" class="font-bold text-emerald-500">—</span>
+            </p>
+          </div>
+          <span id="remainingCountBadge" class="px-2 py-0.5 rounded-full text-xs font-bold surface-elevated code-badge">0</span>
+        </div>
+
+        <!-- Search -->
+        <div class="relative">
+          <input id="sidebarSearch" type="text" placeholder="ابحث برمز أو اسم المادة..." class="w-full text-xs rounded-xl pl-3 pr-9 py-2 surface-elevated outline-none focus:ring-2 focus:ring-emerald-500" />
+          <svg class="w-4 h-4 text-muted absolute right-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+
+        <!-- Category Filter & Eligible Toggle -->
+        <div class="space-y-2">
+          <select id="sidebarCatFilter" class="w-full text-xs font-semibold rounded-xl px-2.5 py-2 surface-elevated outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">جميع الفئات</option>
+            <option value="uni_req">متطلبات الجامعة الإجبارية</option>
+            <option value="uni_elec">متطلبات الجامعة الاختيارية</option>
+            <option value="col_req">متطلبات الكلية الإجبارية</option>
+            <option value="col_elec">متطلبات الكلية الاختيارية</option>
+            <option value="dept_req">متطلبات القسم الإجبارية</option>
+            <option value="dept_elec">متطلبات القسم الاختيارية</option>
+          </select>
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer select-none">
+            <input id="sidebarEligibleOnly" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4" />
+            <span>المتاحة فقط للفصل المحدد</span>
+          </label>
+        </div>
+
+        <!-- Uni Helper Note -->
+        <p class="text-[11px] text-muted leading-snug px-2.5 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20">
+          خانات الجامعة عامة بانتظار إضافة رموز الجامعة من SIS، ويشمل مجموعها مساقات الساعة الواحدة إن وجدت.
+        </p>
+
+        <!-- Course List -->
+        <div id="sidebarCourseList" class="flex-1 overflow-y-auto space-y-2 pr-1 max-h-[55vh] lg:max-h-none"></div>
+      </aside>
+
+      <!-- MAIN BOARD: 4-YEAR TIMELINE -->
+      <section class="lg:col-span-8 xl:col-span-9 space-y-4 print-full">
+        <div id="yearsContainer" class="space-y-5"></div>
+
+        <!-- Add Year 5 Button -->
+        <div id="addYear5Wrap" class="flex justify-center no-print">
+          <button id="btnAddYear5" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold surface-card hover:border-emerald-500 transition shadow-sm">
+            <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            إضافة سنة خامسة (فصل أول + فصل ثاني)
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Prior Completed Courses Modal -->
+  <div id="modalPrior" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 no-print">
+    <div class="surface-card rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b flex items-center justify-between gap-2" style="border-color: var(--border-color);">
+        <div>
+          <h3 class="text-base font-extrabold">المواد المنجزة مسبقاً</h3>
+          <p class="text-xs text-muted">حدّد المواد التي أنهيتها لتُخصم من الخطة وتفتح متطلباتها تلقائياً.</p>
+        </div>
+        <button data-close="modalPrior" class="p-1.5 rounded-lg hover:bg-gray-500/20 text-muted">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="px-5 py-3 border-b flex flex-wrap items-center justify-between gap-2 surface-elevated" style="border-color: var(--border-color);">
+        <div class="flex items-center gap-2 flex-wrap flex-1 min-w-[200px]">
+          <input id="priorSearch" type="text" placeholder="بحث..." class="text-xs rounded-lg px-3 py-1.5 surface-card outline-none focus:ring-2 focus:ring-emerald-500 w-44" />
+          <select id="priorCatFilter" class="text-xs rounded-lg px-2 py-1.5 surface-card outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">كل الفئات</option>
+            <option value="uni_req">جامعة إجباري</option>
+            <option value="uni_elec">جامعة اختياري</option>
+            <option value="col_req">كلية إجباري</option>
+            <option value="col_elec">كلية اختياري</option>
+            <option value="dept_req">قسم إجباري</option>
+            <option value="dept_elec">قسم اختياري</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-bold">
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 code-badge">
+            المنجز: <span id="priorModalHours">0</span> ساعة
+          </span>
+          <span id="prior80Badge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400">
+            أقل من 80 ساعة للتدريب
+          </span>
+        </div>
+      </div>
+
+      <div id="priorCourseList" class="p-4 overflow-y-auto flex-1 space-y-4"></div>
+
+      <div class="px-5 py-3 border-t flex items-center justify-between gap-2" style="border-color: var(--border-color);">
+        <button id="btnClearPrior" class="text-xs font-bold text-red-500 hover:underline">إلغاء تحديد الكل</button>
+        <button data-close="modalPrior" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">تم، حفظ والمتابعة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Settings Modal -->
+  <div id="modalSettings" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 no-print">
+    <div class="surface-card rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <h3 class="text-base font-extrabold">إعدادات وسقف الساعات</h3>
+        <button data-close="modalSettings" class="p-1.5 rounded-lg hover:bg-gray-500/20 text-muted">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <div>
+          <label class="flex items-center justify-between font-bold mb-1">
+            <span>سقف ساعات الفصل العادي (الأول/الثاني)</span>
+            <span id="valRegularCap" class="text-emerald-500 code-badge">18</span>
+          </label>
+          <input id="inputRegularCap" type="range" min="12" max="21" step="1" class="w-full accent-emerald-600" />
+          <div class="flex justify-between text-[11px] text-muted code-badge"><span>12</span><span>15</span><span>18</span><span>21</span></div>
+        </div>
+        <div>
+          <label class="flex items-center justify-between font-bold mb-1">
+            <span>سقف ساعات الفصل الصيفي</span>
+            <span id="valSummerCap" class="text-amber-500 code-badge">9</span>
+          </label>
+          <input id="inputSummerCap" type="range" min="6" max="12" step="1" class="w-full accent-amber-500" />
+          <div class="flex justify-between text-[11px] text-muted code-badge"><span>6</span><span>9</span><span>12</span></div>
+        </div>
+        <label class="flex items-start gap-2.5 p-3 rounded-xl surface-elevated cursor-pointer">
+          <input id="inputStrictCap" type="checkbox" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4" />
+          <div>
+            <p class="font-bold text-xs">منع تجاوز سقف الساعات</p>
+            <p class="text-[11px] text-muted">عطّل هذا الخيار إذا أردت محاكاة فصل تخرج أو عبء دراسي إضافي.</p>
+          </div>
+        </label>
+      </div>
+      <div class="px-5 py-3 border-t flex justify-end" style="border-color: var(--border-color);">
+        <button data-close="modalSettings" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Review Courses / Online Flags Modal -->
+  <div id="modalOnline" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 no-print">
+    <div class="surface-card rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b flex items-center justify-between gap-2" style="border-color: var(--border-color);">
+        <div>
+          <h3 class="text-base font-extrabold">مراجعة المواد وحالة الأونلاين</h3>
+          <p class="text-xs text-muted">الوضع الافتراضي يحدد <span class="code-badge font-bold">RTV 242</span> و<span class="code-badge font-bold">RTV 321</span> و<span class="code-badge font-bold">RTV 421</span> كأونلاين. يمكنك تعديل أي مادة هنا.</p>
+        </div>
+        <button data-close="modalOnline" class="p-1.5 rounded-lg hover:bg-gray-500/20 text-muted">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="px-5 py-2.5 border-b surface-elevated flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-color);">
+        <input id="onlineSearch" type="text" placeholder="ابحث عن مادة لتعديل حالتها..." class="text-xs rounded-lg px-3 py-1.5 surface-card outline-none focus:ring-2 focus:ring-blue-500 w-60" />
+        <button id="btnResetOnline" class="text-xs font-bold text-amber-500 hover:underline">استعادة الافتراضي</button>
+      </div>
+      <div class="overflow-y-auto flex-1 p-3">
+        <table class="w-full text-xs">
+          <thead>
+            <tr class="text-right text-muted border-b" style="border-color: var(--border-color);">
+              <th class="py-2 px-2">الرمز</th>
+              <th class="py-2 px-2">اسم المساق</th>
+              <th class="py-2 px-2 text-center">ساعات</th>
+              <th class="py-2 px-2">المتطلب السابق</th>
+              <th class="py-2 px-2 text-center">أونلاين؟</th>
+            </tr>
+          </thead>
+          <tbody id="onlineTableBody"></tbody>
+        </table>
+      </div>
+      <div class="px-5 py-3 border-t flex justify-end" style="border-color: var(--border-color);">
+        <button data-close="modalOnline" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Mobile / Quick Course Picker Modal -->
+  <div id="modalPicker" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm sm:p-3 no-print">
+    <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <div>
+          <h3 class="text-sm font-extrabold">إضافة مساق إلى: <span id="pickerTermName" class="text-emerald-500"></span></h3>
+          <p id="pickerTermMeta" class="text-[11px] text-muted"></p>
+        </div>
+        <button data-close="modalPicker" class="p-1.5 rounded-lg hover:bg-gray-500/20 text-muted">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="p-3 border-b surface-elevated space-y-2" style="border-color: var(--border-color);">
+        <input id="pickerSearch" type="text" placeholder="ابحث برمز أو اسم المادة..." class="w-full text-xs rounded-xl px-3 py-2 surface-card outline-none focus:ring-2 focus:ring-emerald-500" />
+        <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+          <input id="pickerEligibleOnly" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4" />
+          <span>عرض المواد المتاحة فقط لهذا الفصل</span>
+        </label>
+      </div>
+      <div id="pickerCourseList" class="p-3 overflow-y-auto flex-1 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 5. Confirm Clear Plan Modal -->
+  <div id="modalConfirmClear" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 no-print">
+    <div class="surface-card rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-red-500/15 text-red-500 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div>
+          <h3 class="text-sm font-extrabold">تفريغ جميع الفصول؟</h3>
+          <p class="text-xs text-muted mt-1">سيتم إزالة جميع المواد المخططة في الفصول (ولن يتم حذف المواد المنجزة مسبقاً).</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button data-close="modalConfirmClear" class="px-3.5 py-2 rounded-xl text-xs font-bold surface-elevated">إلغاء</button>
+        <button id="btnDoClearPlan" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white">نعم، تفريغ الخطة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * DEFAULT_COURSES — كتالوج المساقات المرجعي (المسار المنفرد: 132 ساعة)
+     * يمكنك تعديل المتطلبات السابقة أو حالة الأونلاين (isOnline) بسهولة من هنا.
+     * =========================================================================
+     */
+    const DEFAULT_COURSES = [
+      // Category 1 — متطلبات الجامعة الإجبارية (15 ساعة - 5 خانات عامة)
+      { code: "UNI-M1", name: "متطلب جامعة إجباري (1)", hours: 3, category: "uni_req", prereqs: [], isOnline: false },
+      { code: "UNI-M2", name: "متطلب جامعة إجباري (2)", hours: 3, category: "uni_req", prereqs: [], isOnline: false },
+      { code: "UNI-M3", name: "متطلب جامعة إجباري (3)", hours: 3, category: "uni_req", prereqs: [], isOnline: false },
+      { code: "UNI-M4", name: "متطلب جامعة إجباري (4)", hours: 3, category: "uni_req", prereqs: [], isOnline: false },
+      { code: "UNI-M5", name: "متطلب جامعة إجباري (5)", hours: 3, category: "uni_req", prereqs: [], isOnline: false },
+
+      // Category 2 — متطلبات الجامعة الاختيارية (12 ساعة - 4 خانات عامة)
+      { code: "UNI-E1", name: "متطلب جامعة اختياري (1)", hours: 3, category: "uni_elec", prereqs: [], isOnline: false },
+      { code: "UNI-E2", name: "متطلب جامعة اختياري (2)", hours: 3, category: "uni_elec", prereqs: [], isOnline: false },
+      { code: "UNI-E3", name: "متطلب جامعة اختياري (3)", hours: 3, category: "uni_elec", prereqs: [], isOnline: false },
+      { code: "UNI-E4", name: "متطلب جامعة اختياري (4)", hours: 3, category: "uni_elec", prereqs: [], isOnline: false },
+
+      // Category 3 — متطلبات الكلية الإجبارية (21 ساعة - 7 مساقات)
+      { code: "JRN 101",  name: "مدخل في الاتصال", hours: 3, category: "col_req", prereqs: [], isOnline: false },
+      { code: "JRN 102",  name: "مهارات إعلامية باللغة الإنجليزية", hours: 3, category: "col_req", prereqs: [], isOnline: false },
+      { code: "SCI 108",  name: "مهارات حاسوب", hours: 3, category: "col_req", prereqs: [], isOnline: false },
+      { code: "ARAB 216", name: "مهارات اللغة الإعلامية (لطلبة كلية الإعلام)", hours: 3, category: "col_req", prereqs: [], isOnline: false },
+      { code: "RTV 201",  name: "نظريات إعلامية معاصرة", hours: 3, category: "col_req", prereqs: ["JRN 101"], isOnline: false },
+      { code: "PRA 201",  name: "مدخل في البحث الإعلامي", hours: 3, category: "col_req", prereqs: ["JRN 101"], isOnline: false },
+      { code: "JRN 411",  name: "تشريعات الإعلام وأخلاقياته", hours: 3, category: "col_req", prereqs: [], isOnline: false },
+
+      // Category 4 — متطلبات الكلية الاختيارية (3 ساعات - مساق واحد من 5)
+      { code: "RTV 101",  name: "الإعلام الأردني", hours: 3, category: "col_elec", prereqs: [], isOnline: false },
+      { code: "JRN 271",  name: "التصوير الصحفي الرقمي", hours: 3, category: "col_elec", prereqs: ["JRN 141"], isOnline: false },
+      { code: "PRA 211",  name: "الرأي العام", hours: 3, category: "col_elec", prereqs: ["PRA 201"], isOnline: false },
+      { code: "PRA 313",  name: "العلاقات العامة الرقمية", hours: 3, category: "col_elec", prereqs: [], isOnline: false },
+      { code: "STAT 108", name: "مدخل إلى الإحصاء (لطلبة كلية الإعلام)", hours: 3, category: "col_elec", prereqs: [], isOnline: false },
+
+      // Category 5 — متطلبات القسم الإجبارية (66 ساعة - 21 مساقاً)
+      { code: "JRN 141", name: "مبادئ التحرير", hours: 3, category: "dept_req", prereqs: [], isOnline: false },
+      { code: "PRA 112", name: "مبادئ العلاقات العامة", hours: 3, category: "dept_req", prereqs: [], isOnline: false },
+      { code: "RTV 111", name: "مبادئ الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: [], isOnline: false },
+      { code: "RTV 121", name: "التصوير التلفزيوني والإضاءة", hours: 3, category: "dept_req", prereqs: ["RTV 111"], isOnline: false },
+      { code: "RTV 122", name: "المونتاج الإلكتروني والتسجيل الصوتي", hours: 3, category: "dept_req", prereqs: ["RTV 121"], isOnline: false },
+      { code: "RTV 123", name: "فن الإلقاء الإذاعي والتلفزيوني", hours: 3, category: "dept_req", prereqs: ["RTV 111"], isOnline: false },
+      { code: "RTV 131", name: "الكتابة والتحرير في الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: ["RTV 111"], isOnline: false },
+      { code: "RTV 231", name: "فن المقابلة في الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: ["RTV 122"], isOnline: false },
+      { code: "RTV 232", name: "الخبر الإذاعي والتلفزيوني", hours: 3, category: "dept_req", prereqs: ["JRN 141", "RTV 121", "RTV 122"], isOnline: false },
+      { code: "RTV 241", name: "الإعلان الإذاعي والتلفزيوني", hours: 3, category: "dept_req", prereqs: [], isOnline: false },
+      { code: "RTV 242", name: "إعلام متعدد الوسائط", hours: 3, category: "dept_req", prereqs: ["RTV 122"], isOnline: true },
+      { code: "RTV 321", name: "ترجمة إعلامية باللغة الإنجليزية", hours: 3, category: "dept_req", prereqs: [], isOnline: true },
+      {
+        code: "RTV 322", name: "تدريب ميداني", hours: 6, category: "dept_req", prereqs: [], isOnline: false,
+        summerOnly: true, minPriorHours: 80, onlyOnlineCoReq: true
+      },
+      { code: "RTV 330", name: "إعداد وإنتاج البرامج الإذاعية", hours: 3, category: "dept_req", prereqs: ["RTV 122"], isOnline: false },
+      { code: "RTV 332", name: "إعداد وإنتاج البرامج التلفزيونية", hours: 3, category: "dept_req", prereqs: ["RTV 122"], isOnline: false },
+      { code: "RTV 341", name: "الإخراج الإذاعي والتلفزيوني", hours: 3, category: "dept_req", prereqs: ["RTV 122"], isOnline: false },
+      { code: "RTV 421", name: "إدارة المؤسسات الإذاعية والتلفزيونية", hours: 3, category: "dept_req", prereqs: ["RTV 111"], isOnline: true },
+      { code: "RTV 422", name: "بحوث تطبيقية في الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: ["PRA 201"], isOnline: false },
+      { code: "RTV 431", name: "مشروع تخرج", hours: 3, category: "dept_req", prereqs: [], isOnline: false },
+      { code: "RTV 441", name: "الفيلم الوثائقي", hours: 3, category: "dept_req", prereqs: ["RTV 341"], isOnline: false },
+      { code: "RTV 443", name: "الصحافة الاستقصائية في الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: ["RTV 341"], isOnline: false },
+
+      // Category 6 — متطلبات القسم الاختيارية (15 ساعة - 5 مساقات من 12)
+      { code: "RTV 245",  name: "التصميم الرقمي للهويات المرئية", hours: 3, category: "dept_elec", prereqs: ["RTV 122"], isOnline: false },
+      { code: "RTV 251",  name: "الاتصال والمجتمع", hours: 3, category: "dept_elec", prereqs: ["JRN 101"], isOnline: false },
+      { code: "RTV 442",  name: "الحملات الإعلامية", hours: 3, category: "dept_elec", prereqs: ["RTV 341"], isOnline: false },
+      { code: "RTV 451",  name: "الإعلام المتخصص للإذاعة والتلفزيون", hours: 3, category: "dept_elec", prereqs: ["RTV 341"], isOnline: false },
+      { code: "RTV 452",  name: "الدراما الإذاعية والتلفزيونية", hours: 3, category: "dept_elec", prereqs: ["RTV 341"], isOnline: false },
+      { code: "JRN 211",  name: "الصحافة العربية والعالمية", hours: 3, category: "dept_elec", prereqs: [], isOnline: false },
+      { code: "JRN 281",  name: "الصحافة الإلكترونية", hours: 3, category: "dept_elec", prereqs: ["JRN 141"], isOnline: false },
+      { code: "JRN 384",  name: "صحافة البيانات", hours: 3, category: "dept_elec", prereqs: [], isOnline: false },
+      { code: "PRA 331",  name: "الاتصال الإقناعي", hours: 3, category: "dept_elec", prereqs: ["PRA 112"], isOnline: false },
+      { code: "ARAB 214", name: "نحو عام (لطلبة الصحافة)", hours: 3, category: "dept_elec", prereqs: [], isOnline: false },
+      { code: "ISS 130",  name: "المدخل إلى الدعوة والإعلام الإسلامي", hours: 3, category: "dept_elec", prereqs: [], isOnline: false },
+      { code: "TOUR 232", name: "مهارات الاتصال السياحي", hours: 3, category: "dept_elec", prereqs: [], isOnline: false },
+    ];
+
+    const CATEGORY_META = {
+      uni_req:   { label: "الجامعة إجباري",  reqHours: 15, maxCourses: 5,  dot: "bg-indigo-500" },
+      uni_elec:  { label: "الجامعة اختياري", reqHours: 12, maxCourses: 4,  dot: "bg-purple-500" },
+      col_req:   { label: "الكلية إجباري",   reqHours: 21, maxCourses: 7,  dot: "bg-sky-500" },
+      col_elec:  { label: "الكلية اختياري",  reqHours: 3,  maxCourses: 1,  dot: "bg-teal-500" },
+      dept_req:  { label: "القسم إجباري",    reqHours: 66, maxCourses: 21, dot: "bg-emerald-500" },
+      dept_elec: { label: "القسم اختياري",   reqHours: 15, maxCourses: 5,  dot: "bg-amber-500" },
+    };
+
+    const TOTAL_REQUIRED_HOURS = 132;
+    const STORAGE_KEY = "yu_rtv_study_simulator_v1";
+
+    const YEAR_NAMES = {
+      1: "السنة الأولى",
+      2: "السنة الثانية",
+      3: "السنة الثالثة",
+      4: "السنة الرابعة",
+      5: "السنة الخامسة",
+    };
+
+    const PRESET_PLAN = {
+      Y1S1: ["JRN 101", "JRN 102", "RTV 111", "UNI-M1", "UNI-M2"],
+      Y1S2: ["JRN 141", "PRA 112", "SCI 108", "RTV 121", "UNI-M3", "UNI-M4"],
+      Y2S1: ["ARAB 216", "RTV 122", "RTV 123", "RTV 101", "UNI-M5", "UNI-E1"],
+      Y2S2: ["RTV 201", "PRA 201", "JRN 411", "RTV 131", "RTV 231", "UNI-E2"],
+      Y3S1: ["RTV 232", "RTV 241", "RTV 330", "RTV 332", "RTV 341", "UNI-E3"],
+      Y3S2: ["RTV 422", "RTV 441", "RTV 245", "RTV 251", "UNI-E4"],
+      Y3SU: ["RTV 322", "RTV 242"],
+      Y4S1: ["RTV 321", "RTV 421", "RTV 442", "RTV 451"],
+      Y4S2: ["RTV 443", "RTV 431", "RTV 452"],
+    };
+
+    // ==================== STATE ====================
+    let state = {
+      darkMode: true,
+      maxYears: 4,
+      summerEnabled: { 1: false, 2: false, 3: true, 4: false, 5: false },
+      terms: {},           // { Y1S1: ["JRN 101", ...], ... }
+      priorCompleted: [],  // ["JRN 101", ...]
+      onlineOverrides: {}, // { "RTV 242": true, ... }
+      regularCap: 18,
+      summerCap: 9,
+      strictCap: true,
+      activeTermId: "Y1S1",
+      targetGradTermId: "Y4S2",
+      startTermId: "Y1S1",
+    };
+
+    let hoveredCourseCode = null;
+    let draggedInfo = null; // { code, fromTermId | null }
+
+    // ==================== HELPERS ====================
+    function getCourse(code) {
+      const base = DEFAULT_COURSES.find(c => c.code === code);
+      if (!base) return null;
+      const isOnline = Object.prototype.hasOwnProperty.call(state.onlineOverrides, code)
+        ? state.onlineOverrides[code]
+        : base.isOnline;
+      return { ...base, isOnline };
+    }
+
+    function getAllCourses() {
+      return DEFAULT_COURSES.map(c => getCourse(c.code));
+    }
+
+    function makeTermId(year, type) {
+      if (type === "S1") return `Y${year}S1`;
+      if (type === "S2") return `Y${year}S2`;
+      return `Y${year}SU`;
+    }
+
+    function getOrderedTerms() {
+      const list = [];
+      for (let y = 1; y <= state.maxYears; y++) {
+        list.push({ id: makeTermId(y, "S1"), year: y, type: "regular", sub: "S1", label: `${YEAR_NAMES[y]} – الفصل الأول` });
+        list.push({ id: makeTermId(y, "S2"), year: y, type: "regular", sub: "S2", label: `${YEAR_NAMES[y]} – الفصل الثاني` });
+        if (state.summerEnabled[y]) {
+          list.push({ id: makeTermId(y, "SU"), year: y, type: "summer", sub: "SU", label: `${YEAR_NAMES[y]} – الفصل الصيفي` });
+        }
+      }
+      return list;
+    }
+
+    function ensureTermArrays() {
+      for (let y = 1; y <= 5; y++) {
+        for (const sub of ["S1", "S2", "SU"]) {
+          const id = makeTermId(y, sub);
+          if (!Array.isArray(state.terms[id])) state.terms[id] = [];
+        }
+      }
+    }
+
+    function getTermById(id) {
+      return getOrderedTerms().find(t => t.id === id) || null;
+    }
+
+    function getCourseLocation(code) {
+      if (state.priorCompleted.includes(code)) return { type: "prior", termId: null };
+      const ordered = getOrderedTerms();
+      for (let i = 0; i < ordered.length; i++) {
+        const tid = ordered[i].id;
+        if ((state.terms[tid] || []).includes(code)) {
+          return { type: "term", termId: tid, index: i };
+        }
+      }
+      return null;
+    }
+
+    function getTermHours(termId) {
+      return (state.terms[termId] || []).reduce((sum, code) => {
+        const c = getCourse(code);
+        return sum + (c ? c.hours : 0);
+      }, 0);
+    }
+
+    function getPriorCompletedHours() {
+      return state.priorCompleted.reduce((sum, code) => {
+        const c = getCourse(code);
+        return sum + (c ? c.hours : 0);
+      }, 0);
+    }
+
+    function getPriorHoursBeforeTerm(termId) {
+      const ordered = getOrderedTerms();
+      const idx = ordered.findIndex(t => t.id === termId);
+      let hours = getPriorCompletedHours();
+      if (idx <= 0) return hours;
+      for (let i = 0; i < idx; i++) {
+        hours += getTermHours(ordered[i].id);
+      }
+      return hours;
+    }
+
+    function getCapForTerm(term) {
+      return term.type === "summer" ? state.summerCap : state.regularCap;
+    }
+
+    function getCoursesUnlockedBy(code) {
+      return getAllCourses().filter(c => c.prereqs.includes(code)).map(c => c.code);
+    }
+
+    function getAllUsedCodes() {
+      const set = new Set(state.priorCompleted);
+      for (const t of getOrderedTerms()) {
+        for (const c of (state.terms[t.id] || [])) set.add(c);
+      }
+      return set;
+    }
+
+    function countUsedInCategory(category, excludeCode = null) {
+      const used = getAllUsedCodes();
+      let count = 0;
+      for (const code of used) {
+        if (code === excludeCode) continue;
+        const c = getCourse(code);
+        if (c && c.category === category) count++;
+      }
+      return count;
+    }
+
+    // ==================== VALIDATION ENGINE ====================
+    function checkCanPlaceCourse(code, targetTermId, options = { ignoreCurrentLocation: false, ignoreCap: false }) {
+      const course = getCourse(code);
+      const term = getTermById(targetTermId);
+      if (!course || !term) return { ok: false, reason: "مساق أو فصل غير صالح." };
+
+      const ordered = getOrderedTerms();
+      const targetIdx = ordered.findIndex(t => t.id === targetTermId);
+      const existingList = (state.terms[targetTermId] || []).filter(c => !(options.ignoreCurrentLocation && c === code));
+
+      // Uniqueness
+      if (state.priorCompleted.includes(code)) {
+        return { ok: false, reason: "هذا المساق مُعلَّم كـ «منجز مسبقاً»." };
+      }
+      const loc = getCourseLocation(code);
+      if (loc && loc.type === "term" && !(options.ignoreCurrentLocation && loc.termId === targetTermId) && !options.ignoreCurrentLocation) {
+        return { ok: false, reason: `المساق موجود بالفعل في ${getTermById(loc.termId)?.label || loc.termId}.` };
+      }
+
+      // Elective category caps
+      const catMeta = CATEGORY_META[course.category];
+      if (course.category === "col_elec" || course.category === "dept_elec") {
+        const currentCount = countUsedInCategory(course.category, code);
+        if (currentCount >= catMeta.maxCourses) {
+          return { ok: false, reason: `تجاوزت الحد الأقصى لفئة «${catMeta.label}» (${catMeta.maxCourses} ${catMeta.maxCourses === 1 ? 'مساق' : 'مساقات'}).` };
+        }
+      }
+
+      // Prerequisites (strictly earlier term OR priorCompleted)
+      const missingPrereqs = [];
+      for (const p of course.prereqs) {
+        if (state.priorCompleted.includes(p)) continue;
+        const pLoc = getCourseLocation(p);
+        if (!pLoc || pLoc.type !== "term" || pLoc.index >= targetIdx) {
+          missingPrereqs.push(p);
+        }
+      }
+      if (missingPrereqs.length > 0) {
+        return { ok: false, reason: `يتطلب إنجاز (${missingPrereqs.join("، ")}) في فصل سابق.` };
+      }
+
+      // Field Training (RTV 322) rules
+      if (course.summerOnly && term.type !== "summer") {
+        return { ok: false, reason: "التدريب الميداني (RTV 322) يُطرح في الفصل الصيفي حصراً." };
+      }
+      if (course.minPriorHours) {
+        // Compute hours before target term excluding this course if moving
+        let priorHrs = getPriorCompletedHours();
+        for (let i = 0; i < targetIdx; i++) {
+          for (const cCode of (state.terms[ordered[i].id] || [])) {
+            if (options.ignoreCurrentLocation && cCode === code) continue;
+            priorHrs += getCourse(cCode)?.hours || 0;
+          }
+        }
+        if (priorHrs < course.minPriorHours) {
+          const deficit = course.minPriorHours - priorHrs;
+          return {
+            ok: false,
+            reason: `يشترط إنجاز ${course.minPriorHours} ساعة معتمدة على الأقل قبل الفصل الصيفي للتدريب الميداني. رصيدك قبله: ${priorHrs} ساعة (ينقصك ${deficit} ساعة).`
+          };
+        }
+      }
+      if (course.onlyOnlineCoReq) {
+        const nonOnline = existingList.filter(cCode => !getCourse(cCode)?.isOnline);
+        if (nonOnline.length > 0) {
+          return {
+            ok: false,
+            reason: `لا يمكن تنزيل مواد غير أونلاين مع التدريب الميداني في نفس الفصل الصيفي (${nonOnline.join("، ")}).`
+          };
+        }
+      }
+
+      // Reverse rule: adding non-online course into a term that already has RTV 322
+      if (existingList.includes("RTV 322") && !course.isOnline) {
+        return {
+          ok: false,
+          reason: "هذا الفصل يحتوي على التدريب الميداني — يُسمح فقط بإضافة المواد الأونلاين."
+        };
+      }
+
+      // Credit cap check
+      if (state.strictCap && !options.ignoreCap) {
+        const currentHours = existingList.reduce((s, cCode) => s + (getCourse(cCode)?.hours || 0), 0);
+        const cap = getCapForTerm(term);
+        if (currentHours + course.hours > cap) {
+          return { ok: false, reason: `يتجاوز سقف الساعات للفصل (${cap} ساعة). يمكنك تعديل السقف من الإعدادات.` };
+        }
+      }
+
+      return { ok: true, reason: "" };
+    }
+
+    function validateFullPlan() {
+      const errors = []; // { termId, code, message }
+      const errorMap = {}; // { "termId|code": [messages] }
+      const addErr = (termId, code, message) => {
+        errors.push({ termId, code, message });
+        const k = `${termId}|${code}`;
+        if (!errorMap[k]) errorMap[k] = [];
+        errorMap[k].push(message);
+      };
+
+      const ordered = getOrderedTerms();
+      ordered.forEach((term, idx) => {
+        const list = state.terms[term.id] || [];
+        const hasTraining = list.includes("RTV 322");
+
+        list.forEach(code => {
+          const course = getCourse(code);
+          if (!course) return;
+
+          // Prerequisites check
+          const missing = [];
+          for (const p of course.prereqs) {
+            if (state.priorCompleted.includes(p)) continue;
+            const pLoc = getCourseLocation(p);
+            if (!pLoc || pLoc.type !== "term" || pLoc.index >= idx) {
+              missing.push(p);
+            }
+          }
+          if (missing.length > 0) {
+            addErr(term.id, code, `المتطلب السابق غير مكتمل في فصل سابق: ${missing.join("، ")}`);
+          }
+
+          // RTV 322 checks
+          if (course.summerOnly && term.type !== "summer") {
+            addErr(term.id, code, "التدريب الميداني (RTV 322) يُطرح في الفصل الصيفي حصراً.");
+          }
+          if (course.minPriorHours) {
+            const priorHrs = getPriorHoursBeforeTerm(term.id);
+            if (priorHrs < course.minPriorHours) {
+              addErr(term.id, code, `رصيدك قبل الصيفي ${priorHrs} ساعة (المطلوب ${course.minPriorHours} ساعة).`);
+            }
+          }
+          if (hasTraining && code !== "RTV 322" && !course.isOnline) {
+            addErr(term.id, code, "مادة غير أونلاين متعارضة مع التدريب الميداني في نفس الفصل الصيفي.");
+          }
+        });
+      });
+
+      return { errors, errorMap };
+    }
+
+    // ==================== PERSISTENCE ====================
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Could not save to localStorage", e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn("Could not load state", e);
+      }
+      ensureTermArrays();
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const sun = document.getElementById("iconSun");
+      const moon = document.getElementById("iconMoon");
+      if (state.darkMode) {
+        html.classList.add("dark");
+        sun.classList.remove("hidden");
+        moon.classList.add("hidden");
+      } else {
+        html.classList.remove("dark");
+        sun.classList.add("hidden");
+        moon.classList.remove("hidden");
+      }
+    }
+
+    // ==================== TOAST ====================
+    function showToast(message, type = "error") {
+      const container = document.getElementById("toastContainer");
+      const colors = {
+        error: "bg-red-600 text-white border-red-400",
+        success: "bg-emerald-600 text-white border-emerald-400",
+        info: "bg-blue-600 text-white border-blue-400",
+        warning: "bg-amber-500 text-white border-amber-300",
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto rounded-xl px-3.5 py-2.5 text-xs font-bold shadow-xl border flex items-start gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span class="flex-1 leading-relaxed">${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    // ==================== ACTIONS ====================
+    function addCourseToTerm(code, termId) {
+      const check = checkCanPlaceCourse(code, termId);
+      if (!check.ok) {
+        showToast(check.reason, "error");
+        return false;
+      }
+      state.terms[termId].push(code);
+      saveState();
+      renderAll();
+      return true;
+    }
+
+    function moveCourse(code, fromTermId, toTermId) {
+      if (fromTermId === toTermId) return;
+      const check = checkCanPlaceCourse(code, toTermId, { ignoreCurrentLocation: true });
+      if (!check.ok) {
+        showToast(check.reason, "error");
+        return;
+      }
+      state.terms[fromTermId] = state.terms[fromTermId].filter(c => c !== code);
+      state.terms[toTermId].push(code);
+      saveState();
+      renderAll();
+    }
+
+    function removeCourseFromTerm(code, termId) {
+      state.terms[termId] = (state.terms[termId] || []).filter(c => c !== code);
+      saveState();
+      renderAll();
+    }
+
+    function toggleSummer(year) {
+      const id = makeTermId(year, "SU");
+      if (state.summerEnabled[year]) {
+        // Remove summer term & return courses to remaining pool
+        const removed = (state.terms[id] || []).length;
+        state.terms[id] = [];
+        state.summerEnabled[year] = false;
+        if (state.activeTermId === id) state.activeTermId = makeTermId(year, "S2");
+        if (removed > 0) showToast(`تم إزالة الفصل الصيفي وإرجاع ${removed} مساقاً إلى القائمة المتبقية.`, "info");
+      } else {
+        state.summerEnabled[year] = true;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function loadPresetPlan() {
+      state.priorCompleted = [];
+      state.maxYears = 4;
+      state.summerEnabled = { 1: false, 2: false, 3: true, 4: false, 5: false };
+      state.terms = {};
+      ensureTermArrays();
+      for (const [tid, list] of Object.entries(PRESET_PLAN)) {
+        state.terms[tid] = [...list];
+      }
+      state.activeTermId = "Y1S1";
+      state.startTermId = "Y1S1";
+      state.targetGradTermId = "Y4S2";
+      saveState();
+      renderAll();
+      showToast("تمت تعبئة الخطة الاسترشادية الكاملة (132 ساعة) بنجاح!", "success");
+    }
+
+    function copyPlanSummary() {
+      const ordered = getOrderedTerms();
+      let lines = ["خطة قسم الإذاعة والتلفزيون – جامعة اليرموك (المسار المنفرد)"];
+      lines.push("========================================");
+      const priorHrs = getPriorCompletedHours();
+      if (priorHrs > 0) {
+        lines.push(`\n[المواد المنجزة مسبقاً – ${priorHrs} ساعة]`);
+        lines.push(state.priorCompleted.map(c => `• ${c} – ${getCourse(c)?.name}`).join("\n"));
+      }
+      let total = priorHrs;
+      ordered.forEach(term => {
+        const list = state.terms[term.id] || [];
+        if (list.length === 0) return;
+        const hrs = getTermHours(term.id);
+        total += hrs;
+        lines.push(`\n[${term.label} – ${hrs} ساعة]`);
+        list.forEach(code => {
+          const c = getCourse(code);
+          lines.push(`• ${c.code} – ${c.name} (${c.hours} س)${c.isOnline ? " [أونلاين]" : ""}`);
+        });
+      });
+      lines.push(`\n========================================`);
+      lines.push(`المجموع الكلي: ${total} / 132 ساعة معتمدة`);
+      const text = lines.join("\n");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("تم نسخ ملخص الخطة إلى الحافظة!", "success")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("تم نسخ ملخص الخطة إلى الحافظة!", "success");
+      } catch (e) {
+        showToast("تعذر النسخ التلقائي.", "error");
+      }
+      ta.remove();
+    }
+
+    // ==================== RENDERING ====================
+    function renderAll() {
+      const validation = validateFullPlan();
+      renderDashboard(validation);
+      renderErrorBanner(validation);
+      renderTargetGraduation();
+      renderSidebar();
+      renderTimeline(validation);
+      if (!document.getElementById("modalPicker").classList.contains("hidden")) {
+        renderPickerModal();
+      }
+    }
+
+    function renderDashboard(validation) {
+      const priorHrs = getPriorCompletedHours();
+      const plannedHrs = getOrderedTerms().reduce((s, t) => s + getTermHours(t.id), 0);
+      const totalHrs = priorHrs + plannedHrs;
+
+      document.getElementById("priorBadgeCount").textContent = state.priorCompleted.length;
+      document.getElementById("totalHoursText").textContent = totalHrs;
+      document.getElementById("totalSplitText").textContent = `(منجزة: ${priorHrs} | مخططة: ${plannedHrs})`;
+      document.getElementById("barCompleted").style.width = `${Math.min(100, (priorHrs / TOTAL_REQUIRED_HOURS) * 100)}%`;
+      document.getElementById("barPlanned").style.width = `${Math.min(100 - Math.min(100, (priorHrs / TOTAL_REQUIRED_HOURS) * 100), (plannedHrs / TOTAL_REQUIRED_HOURS) * 100)}%`;
+
+      document.getElementById("printSummaryLine").textContent = `إجمالي الساعات: ${totalHrs} / 132 ساعة (منجزة مسبقاً: ${priorHrs} ساعة | مخططة: ${plannedHrs} ساعة)`;
+
+      // Celebration banner
+      const celeb = document.getElementById("celebrationBanner");
+      if (totalHrs === TOTAL_REQUIRED_HOURS && validation.errors.length === 0) {
+        celeb.classList.remove("hidden");
+      } else {
+        celeb.classList.add("hidden");
+      }
+
+      // 6 Category Pills
+      const pills = document.getElementById("categoryPills");
+      const used = getAllUsedCodes();
+      pills.innerHTML = Object.entries(CATEGORY_META).map(([catKey, meta]) => {
+        let hrs = 0;
+        used.forEach(code => {
+          const c = getCourse(code);
+          if (c && c.category === catKey) hrs += c.hours;
+        });
+        const done = hrs >= meta.reqHours;
+        return `
+          <div class="surface-elevated rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 ${done ? 'border-emerald-500/50 bg-emerald-500/10' : ''}">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${meta.dot}"></span>
+              <span class="text-[11px] font-bold truncate">${meta.label}</span>
+            </div>
+            <span class="text-xs font-extrabold code-badge ${done ? 'text-emerald-500' : ''}">${hrs}/${meta.reqHours}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTargetGraduation() {
+      const ordered = getOrderedTerms();
+      const targetSel = document.getElementById("targetGradSelect");
+      const startSel = document.getElementById("startTermSelect");
+
+      if (!ordered.some(t => t.id === state.targetGradTermId)) {
+        state.targetGradTermId = ordered[ordered.length - 1].id;
+      }
+      if (!ordered.some(t => t.id === state.startTermId)) {
+        state.startTermId = ordered[0].id;
+      }
+
+      const optsHtml = ordered.map(t => `<option value="${t.id}">${t.label}</option>`).join("");
+      targetSel.innerHTML = optsHtml;
+      startSel.innerHTML = optsHtml;
+      targetSel.value = state.targetGradTermId;
+      startSel.value = state.startTermId;
+
+      const startIdx = ordered.findIndex(t => t.id === state.startTermId);
+      const targetIdx = ordered.findIndex(t => t.id === state.targetGradTermId);
+      const out = document.getElementById("targetGradOutput");
+
+      const priorHrs = getPriorCompletedHours();
+      const remainingHrs = Math.max(0, TOTAL_REQUIRED_HOURS - priorHrs);
+      if (remainingHrs === 0) {
+        out.textContent = "لقد أتممت جميع ساعات الخطة (132 ساعة).";
+        return;
+      }
+      if (targetIdx < startIdx) {
+        out.textContent = "فصل التخرج المستهدف يجب أن يكون بعد فصل البداية.";
+        return;
+      }
+
+      const windowTerms = ordered.slice(startIdx, targetIdx + 1);
+      const regularCount = windowTerms.filter(t => t.type === "regular").length;
+      const hasTrainingDone = state.priorCompleted.includes("RTV 322");
+      const summerInWindow = windowTerms.some(t => t.type === "summer");
+
+      let regularNeeded = remainingHrs;
+      let extraNote = "";
+      if (!hasTrainingDone && summerInWindow) {
+        regularNeeded = Math.max(0, remainingHrs - 6);
+        extraNote = " (بالإضافة إلى صيفي التدريب 6 ساعات)";
+      }
+
+      if (regularCount === 0) {
+        out.textContent = `الفترة المحددة لا تحتوي على فصول عادية (المتبقي: ${remainingHrs} ساعة).`;
+      } else {
+        const avg = (regularNeeded / regularCount).toFixed(1);
+        out.textContent = `تحتاج معدل ${avg} ساعة لكل فصل عادي متبقٍّ (${regularCount} فصول)${extraNote} للتخرج في موعدك.`;
+      }
+    }
+
+    function renderErrorBanner(validation) {
+      const banner = document.getElementById("errorBanner");
+      const list = document.getElementById("errorList");
+      if (validation.errors.length === 0) {
+        banner.classList.add("hidden");
+        return;
+      }
+      banner.classList.remove("hidden");
+      document.getElementById("errorCount").textContent = validation.errors.length;
+      list.innerHTML = validation.errors.map(e => {
+        const tLabel = getTermById(e.termId)?.label || e.termId;
+        return `
+          <li class="flex items-center justify-between gap-2">
+            <span>• <strong class="code-badge">${e.code}</strong> في (${tLabel}): ${e.message}</span>
+            <button onclick="focusTerm('${e.termId}')" class="shrink-0 underline font-bold hover:opacity-80">انتقال</button>
+          </li>
+        `;
+      }).join("");
+    }
+
+    function focusTerm(termId) {
+      state.activeTermId = termId;
+      saveState();
+      renderAll();
+      const el = document.querySelector(`[data-term-card="${termId}"]`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function getRemainingCourses() {
+      const used = getAllUsedCodes();
+      return getAllCourses().filter(c => !used.has(c.code));
+    }
+
+    function renderSidebar() {
+      const activeTerm = getTermById(state.activeTermId) || getOrderedTerms()[0];
+      if (activeTerm) state.activeTermId = activeTerm.id;
+      document.getElementById("activeTermLabel").textContent = activeTerm ? activeTerm.label : "—";
+
+      const query = document.getElementById("sidebarSearch").value.trim().toLowerCase();
+      const catFilter = document.getElementById("sidebarCatFilter").value;
+      const eligibleOnly = document.getElementById("sidebarEligibleOnly").checked;
+
+      let courses = getRemainingCourses();
+      document.getElementById("remainingCountBadge").textContent = courses.length;
+
+      courses = courses.filter(c => {
+        if (catFilter !== "all" && c.category !== catFilter) return false;
+        if (query && !c.code.toLowerCase().includes(query) && !c.name.toLowerCase().includes(query)) return false;
+        if (eligibleOnly && activeTerm) {
+          return checkCanPlaceCourse(c.code, activeTerm.id).ok;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById("sidebarCourseList");
+      if (courses.length === 0) {
+        listEl.innerHTML = `<div class="text-center text-xs text-muted py-6">لا توجد مساقات مطابقة للبحث أو الفلتر.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = courses.map(c => {
+        const check = activeTerm ? checkCanPlaceCourse(c.code, activeTerm.id) : { ok: true, reason: "" };
+        const isLocked = !check.ok;
+        return `
+          <div
+            draggable="true"
+            data-sidebar-code="${c.code}"
+            class="course-chip surface-elevated rounded-xl p-2.5 cat-${c.category} ${isLocked ? 'opacity-75' : 'cursor-pointer hover:border-emerald-500'}"
+            title="${isLocked ? check.reason : 'اضغط لإضافتها إلى الفصل النشط أو اسحبها إلى أي فصل'}"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs font-extrabold code-badge">${c.code}</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded surface-card text-muted code-badge">${c.hours} س</span>
+                  ${c.isOnline ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-500">أونلاين</span>` : ""}
+                  ${c.summerOnly ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500">صيفي حصراً</span>` : ""}
+                </div>
+                <p class="text-xs font-semibold mt-1 leading-snug">${c.name}</p>
+                ${c.prereqs.length ? `<p class="text-[10px] text-muted mt-1">المتطلب: <span class="code-badge">${c.prereqs.join("، ")}</span></p>` : ""}
+                ${isLocked ? `<p class="text-[10px] text-red-500 font-semibold mt-1 leading-snug">🔒 ${check.reason}</p>` : ""}
+              </div>
+              <button
+                type="button"
+                data-add-code="${c.code}"
+                class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold transition ${isLocked ? 'bg-red-500/10 text-red-500 hover:bg-red-500/20' : 'bg-emerald-600 text-white hover:bg-emerald-700'}"
+                title="إضافة للفصل النشط"
+              >+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Bind events
+      listEl.querySelectorAll("[data-add-code]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          addCourseToTerm(btn.dataset.addCode, state.activeTermId);
+        });
+      });
+      listEl.querySelectorAll("[data-sidebar-code]").forEach(card => {
+        card.addEventListener("click", () => addCourseToTerm(card.dataset.sidebarCode, state.activeTermId));
+        card.addEventListener("dragstart", (e) => {
+          draggedInfo = { code: card.dataset.sidebarCode, fromTermId: null };
+          e.dataTransfer.setData("text/plain", card.dataset.sidebarCode);
+        });
+        card.addEventListener("dragend", () => { draggedInfo = null; });
+        card.addEventListener("mouseenter", () => applyChainHighlight(card.dataset.sidebarCode));
+        card.addEventListener("mouseleave", clearChainHighlight);
+      });
+    }
+
+    function renderTimeline(validation) {
+      const container = document.getElementById("yearsContainer");
+      const addYear5Wrap = document.getElementById("addYear5Wrap");
+      addYear5Wrap.style.display = state.maxYears >= 5 ? "none" : "flex";
+
+      let html = "";
+      for (let y = 1; y <= state.maxYears; y++) {
+        const hasSummer = !!state.summerEnabled[y];
+        const termIds = [makeTermId(y, "S1"), makeTermId(y, "S2")];
+        if (hasSummer) termIds.push(makeTermId(y, "SU"));
+
+        html += `
+          <div class="year-block space-y-2.5">
+            <div class="flex items-center justify-between gap-2 px-1">
+              <h2 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                ${YEAR_NAMES[y]}
+              </h2>
+              <button
+                type="button"
+                data-toggle-summer="${y}"
+                class="no-print text-xs font-bold px-3 py-1 rounded-xl border transition ${hasSummer ? 'border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20' : 'surface-card hover:border-amber-500 text-muted hover:text-amber-500'}"
+              >
+                ${hasSummer ? "− إزالة الفصل الصيفي" : "+ إضافة فصل صيفي"}
+              </button>
+            </div>
+            <div class="grid grid-cols-1 ${hasSummer ? 'xl:grid-cols-3 md:grid-cols-2' : 'md:grid-cols-2'} gap-3 print-grid">
+              ${termIds.map(tid => renderTermCard(tid, validation)).join("")}
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+
+      // Bind Term card events
+      container.querySelectorAll("[data-toggle-summer]").forEach(btn => {
+        btn.addEventListener("click", () => toggleSummer(parseInt(btn.dataset.toggleSummer, 10)));
+      });
+      container.querySelectorAll("[data-term-card]").forEach(card => {
+        const tid = card.dataset.termCard;
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("button") || e.target.closest("[data-placed-code]")) return;
+          state.activeTermId = tid;
+          saveState();
+          renderAll();
+        });
+        card.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          card.classList.add("drop-active");
+        });
+        card.addEventListener("dragleave", () => card.classList.remove("drop-active"));
+        card.addEventListener("drop", (e) => {
+          e.preventDefault();
+          card.classList.remove("drop-active");
+          const code = (draggedInfo && draggedInfo.code) || e.dataTransfer.getData("text/plain");
+          if (!code) return;
+          if (draggedInfo && draggedInfo.fromTermId) {
+            moveCourse(code, draggedInfo.fromTermId, tid);
+          } else {
+            addCourseToTerm(code, tid);
+          }
+          draggedInfo = null;
+        });
+      });
+
+      container.querySelectorAll("[data-open-picker]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.activeTermId = btn.dataset.openPicker;
+          saveState();
+          openPickerModal(btn.dataset.openPicker);
+        });
+      });
+
+      container.querySelectorAll("[data-remove-course]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          removeCourseFromTerm(btn.dataset.removeCourse, btn.dataset.fromTerm);
+        });
+      });
+
+      container.querySelectorAll("[data-placed-code]").forEach(chip => {
+        chip.addEventListener("dragstart", (e) => {
+          draggedInfo = { code: chip.dataset.placedCode, fromTermId: chip.dataset.fromTerm };
+          e.dataTransfer.setData("text/plain", chip.dataset.placedCode);
+        });
+        chip.addEventListener("dragend", () => { draggedInfo = null; });
+        chip.addEventListener("mouseenter", () => applyChainHighlight(chip.dataset.placedCode));
+        chip.addEventListener("mouseleave", clearChainHighlight);
+      });
+    }
+
+    function renderTermCard(termId, validation) {
+      const term = getTermById(termId);
+      const list = state.terms[termId] || [];
+      const hrs = getTermHours(termId);
+      const cap = getCapForTerm(term);
+      const priorHrs = getPriorHoursBeforeTerm(termId);
+      const afterHrs = priorHrs + hrs;
+      const isSummer = term.type === "summer";
+      const isActive = state.activeTermId === termId;
+
+      const pct = Math.min(100, (hrs / cap) * 100);
+      let barColor = "bg-emerald-500";
+      if (hrs > cap) barColor = "bg-red-500";
+      else if (hrs === cap) barColor = "bg-amber-500";
+
+      return `
+        <div
+          data-term-card="${termId}"
+          class="surface-card rounded-2xl p-3 flex flex-col gap-2.5 transition ${isActive ? 'semester-active' : ''} ${isSummer ? 'border-amber-500/40' : ''}"
+        >
+          <!-- Header -->
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold">${term.label}</h3>
+              <p class="text-[10px] text-muted code-badge mt-0.5">
+                قبله: ${priorHrs} س • بعده: ${afterHrs} س
+              </p>
+            </div>
+            <span class="text-xs font-extrabold code-badge px-2 py-0.5 rounded-lg surface-elevated ${hrs > cap ? 'text-red-500' : hrs === cap ? 'text-amber-500' : 'text-emerald-500'}">
+              ${hrs}/${cap} س
+            </span>
+          </div>
+
+          ${isSummer ? `<div class="text-[10px] font-bold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">فصل صيفي — يُسمح بالتدريب الميداني هنا</div>` : ""}
+
+          <!-- Credit bar -->
+          <div class="w-full h-1.5 rounded-full bg-gray-200 dark:bg-[#303133] overflow-hidden">
+            <div class="h-full ${barColor} transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+
+          <!-- Courses -->
+          <div class="flex-1 space-y-1.5 min-h-[64px]">
+            ${list.length === 0 ? `<div class="h-full min-h-[56px] rounded-xl border border-dashed flex items-center justify-center text-[11px] text-muted" style="border-color: var(--border-color);">اسحب مساقاً إلى هنا أو اضغط إضافة</div>` : list.map(code => {
+              const c = getCourse(code);
+              const errs = validation.errorMap[`${termId}|${code}`] || [];
+              const hasErr = errs.length > 0;
+              return `
+                <div
+                  draggable="true"
+                  data-placed-code="${c.code}"
+                  data-from-term="${termId}"
+                  class="course-chip surface-elevated rounded-xl px-2.5 py-2 cat-${c.category} cursor-grab active:cursor-grabbing ${hasErr ? 'has-error' : ''}"
+                  title="${hasErr ? errs.join(' | ') : (c.prereqs.length ? 'المتطلب: ' + c.prereqs.join('، ') : 'بدون متطلب سابق')}"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center flex-wrap gap-1">
+                        <span class="text-[11px] font-extrabold code-badge">${c.code}</span>
+                        <span class="text-[10px] font-bold text-muted code-badge">(${c.hours})</span>
+                        ${c.isOnline ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-500">أونلاين</span>` : ""}
+                        ${c.summerOnly ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500">صيفي</span>` : ""}
+                      </div>
+                      <p class="text-[11px] font-semibold leading-snug mt-0.5">${c.name}</p>
+                      ${hasErr ? `<p class="text-[10px] text-red-500 font-bold mt-0.5 leading-snug">⚠ ${errs[0]}</p>` : ""}
+                    </div>
+                    <button
+                      type="button"
+                      data-remove-course="${c.code}"
+                      data-from-term="${termId}"
+                      class="no-print shrink-0 w-5 h-5 rounded-md hover:bg-red-500/20 text-muted hover:text-red-500 flex items-center justify-center text-sm leading-none transition"
+                      title="إزالة المساق"
+                    >×</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <!-- Add Button -->
+          <button
+            type="button"
+            data-open-picker="${termId}"
+            class="no-print w-full py-1.5 rounded-xl text-[11px] font-bold surface-elevated hover:border-emerald-500 hover:text-emerald-500 transition"
+          >+ أضف مساقاً</button>
+        </div>
+      `;
+    }
+
+    // ==================== HOVER CHAIN HIGHLIGHT ====================
+    function applyChainHighlight(code) {
+      hoveredCourseCode = code;
+      const course = getCourse(code);
+      if (!course) return;
+      const prereqs = new Set(course.prereqs);
+      const unlocks = new Set(getCoursesUnlockedBy(code));
+
+      document.querySelectorAll("[data-placed-code], [data-sidebar-code]").forEach(el => {
+        const cCode = el.dataset.placedCode || el.dataset.sidebarCode;
+        el.classList.remove("highlight-self", "highlight-prereq", "highlight-unlock", "highlight-dim");
+        if (cCode === code) el.classList.add("highlight-self");
+        else if (prereqs.has(cCode)) el.classList.add("highlight-prereq");
+        else if (unlocks.has(cCode)) el.classList.add("highlight-unlock");
+        else el.classList.add("highlight-dim");
+      });
+    }
+
+    function clearChainHighlight() {
+      hoveredCourseCode = null;
+      document.querySelectorAll(".highlight-self, .highlight-prereq, .highlight-unlock, .highlight-dim").forEach(el => {
+        el.classList.remove("highlight-self", "highlight-prereq", "highlight-unlock", "highlight-dim");
+      });
+    }
+
+    // ==================== MODALS ====================
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    // Prior Completed Modal
+    function renderPriorModal() {
+      const q = document.getElementById("priorSearch").value.trim().toLowerCase();
+      const cat = document.getElementById("priorCatFilter").value;
+      const hrs = getPriorCompletedHours();
+
+      document.getElementById("priorModalHours").textContent = hrs;
+      const b80 = document.getElementById("prior80Badge");
+      if (hrs >= 80) {
+        b80.textContent = "✓ مؤهل للتدريب الميداني (+80 ساعة)";
+        b80.className = "px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400";
+      } else {
+        b80.textContent = `ينقصك ${80 - hrs} ساعة للتدريب الميداني`;
+        b80.className = "px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400";
+      }
+
+      const container = document.getElementById("priorCourseList");
+      let html = "";
+      for (const [catKey, meta] of Object.entries(CATEGORY_META)) {
+        if (cat !== "all" && cat !== catKey) continue;
+        const list = getAllCourses().filter(c => {
+          if (c.category !== catKey) return false;
+          if (q && !c.code.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        if (list.length === 0) continue;
+
+        html += `
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-xs font-extrabold flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full ${meta.dot}"></span>
+                ${meta.label} (${meta.reqHours} ساعة)
+              </h4>
+              <button type="button" data-select-cat="${catKey}" class="text-[11px] font-bold text-emerald-500 hover:underline">تحديد الكل</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${list.map(c => {
+                const checked = state.priorCompleted.includes(c.code);
+                return `
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-xl surface-elevated cursor-pointer cat-${c.category} ${checked ? 'border-emerald-500/60 bg-emerald-500/10' : ''}">
+                    <input type="checkbox" data-prior-code="${c.code}" ${checked ? 'checked' : ''} class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4 shrink-0" />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-extrabold code-badge">${c.code}</span>
+                        <span class="text-[10px] text-muted code-badge">(${c.hours} س)</span>
+                      </div>
+                      <p class="text-[11px] font-semibold truncate">${c.name}</p>
+                    </div>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html || `<p class="text-center text-xs text-muted py-6">لا توجد نتائج مطابقة.</p>`;
+
+      container.querySelectorAll("[data-prior-code]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const code = cb.dataset.priorCode;
+          if (cb.checked) {
+            if (!state.priorCompleted.includes(code)) state.priorCompleted.push(code);
+            // Remove from any planned term
+            for (const tid of Object.keys(state.terms)) {
+              state.terms[tid] = state.terms[tid].filter(x => x !== code);
+            }
+          } else {
+            state.priorCompleted = state.priorCompleted.filter(x => x !== code);
+          }
+          saveState();
+          renderPriorModal();
+          renderAll();
+        });
+      });
+
+      container.querySelectorAll("[data-select-cat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const catKey = btn.dataset.selectCat;
+          const catCourses = getAllCourses().filter(c => c.category === catKey);
+          const maxC = CATEGORY_META[catKey].maxCourses;
+          let added = 0;
+          for (const c of catCourses) {
+            if (state.priorCompleted.includes(c.code)) continue;
+            if ((catKey === "col_elec" || catKey === "dept_elec") && countUsedInCategory(catKey) >= maxC) break;
+            state.priorCompleted.push(c.code);
+            for (const tid of Object.keys(state.terms)) {
+              state.terms[tid] = state.terms[tid].filter(x => x !== c.code);
+            }
+            added++;
+          }
+          saveState();
+          renderPriorModal();
+          renderAll();
+          if (added > 0) showToast(`تم تحديد ${added} مساقاً كمواد منجزة.`, "success");
+        });
+      });
+    }
+
+    // Online Modal
+    function renderOnlineModal() {
+      const q = document.getElementById("onlineSearch").value.trim().toLowerCase();
+      const body = document.getElementById("onlineTableBody");
+      const list = getAllCourses().filter(c => !q || c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q));
+      body.innerHTML = list.map(c => `
+        <tr class="border-b" style="border-color: var(--border-color);">
+          <td class="py-2 px-2 font-extrabold code-badge whitespace-nowrap">${c.code}</td>
+          <td class="py-2 px-2 font-semibold">${c.name}</td>
+          <td class="py-2 px-2 text-center code-badge">${c.hours}</td>
+          <td class="py-2 px-2 text-muted code-badge">${c.prereqs.length ? c.prereqs.join("، ") : "—"}</td>
+          <td class="py-2 px-2 text-center">
+            <label class="inline-flex items-center cursor-pointer">
+              <input type="checkbox" data-online-code="${c.code}" ${c.isOnline ? 'checked' : ''} class="sr-only peer" />
+              <div class="w-9 h-5 bg-gray-400/40 peer-focus:outline-none rounded-full peer peer-checked:bg-blue-500 relative transition after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:-translate-x-4"></div>
+            </label>
+          </td>
+        </tr>
+      `).join("");
+
+      body.querySelectorAll("[data-online-code]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          state.onlineOverrides[cb.dataset.onlineCode] = cb.checked;
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    // Quick Picker Modal
+    function openPickerModal(termId) {
+      state.activeTermId = termId;
+      openModal("modalPicker");
+      renderPickerModal();
+    }
+
+    function renderPickerModal() {
+      const term = getTermById(state.activeTermId);
+      if (!term) return;
+      document.getElementById("pickerTermName").textContent = term.label;
+      document.getElementById("pickerTermMeta").textContent = `الساعات الحالية: ${getTermHours(term.id)} / ${getCapForTerm(term)} • قبله: ${getPriorHoursBeforeTerm(term.id)} ساعة`;
+
+      const q = document.getElementById("pickerSearch").value.trim().toLowerCase();
+      const eligibleOnly = document.getElementById("pickerEligibleOnly").checked;
+      let list = getRemainingCourses().filter(c => {
+        if (q && !c.code.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q)) return false;
+        if (eligibleOnly) return checkCanPlaceCourse(c.code, term.id).ok;
+        return true;
+      });
+
+      const el = document.getElementById("pickerCourseList");
+      if (list.length === 0) {
+        el.innerHTML = `<p class="text-center text-xs text-muted py-6">لا توجد مساقات متاحة مطابقة.</p>`;
+        return;
+      }
+      el.innerHTML = list.map(c => {
+        const check = checkCanPlaceCourse(c.code, term.id);
+        return `
+          <div class="surface-elevated rounded-xl p-2.5 cat-${c.category} flex items-center justify-between gap-2 ${check.ok ? '' : 'opacity-70'}">
+            <div class="min-w-0">
+              <div class="flex items-center flex-wrap gap-1.5">
+                <span class="text-xs font-extrabold code-badge">${c.code}</span>
+                <span class="text-[10px] text-muted code-badge">${c.hours} س</span>
+                ${c.isOnline ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-500">أونلاين</span>` : ""}
+                ${c.summerOnly ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500">صيفي حصراً</span>` : ""}
+              </div>
+              <p class="text-xs font-semibold mt-0.5">${c.name}</p>
+              ${!check.ok ? `<p class="text-[10px] text-red-500 font-semibold mt-0.5">🔒 ${check.reason}</p>` : ""}
+            </div>
+            <button data-pick-code="${c.code}" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold ${check.ok ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-red-500/10 text-red-500'}">إضافة</button>
+          </div>
+        `;
+      }).join("");
+
+      el.querySelectorAll("[data-pick-code]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (addCourseToTerm(btn.dataset.pickCode, term.id)) {
+            renderPickerModal();
+          }
+        });
+      });
+    }
+
+    // ==================== INIT & EVENT LISTENERS ====================
+    function init() {
+      loadState();
+
+      // Theme toggle
+      document.getElementById("btnThemeToggle").addEventListener("click", () => {
+        state.darkMode = !state.darkMode;
+        applyTheme();
+        saveState();
+      });
+
+      // Header buttons
+      document.getElementById("btnOpenPrior").addEventListener("click", () => {
+        renderPriorModal();
+        openModal("modalPrior");
+      });
+      document.getElementById("btnLoadPreset").addEventListener("click", loadPresetPlan);
+
+      // Utility actions
+      document.getElementById("btnOpenSettings").addEventListener("click", () => {
+        document.getElementById("inputRegularCap").value = state.regularCap;
+        document.getElementById("valRegularCap").textContent = state.regularCap;
+        document.getElementById("inputSummerCap").value = state.summerCap;
+        document.getElementById("valSummerCap").textContent = state.summerCap;
+        document.getElementById("inputStrictCap").checked = state.strictCap;
+        openModal("modalSettings");
+      });
+      document.getElementById("btnOpenOnline").addEventListener("click", () => {
+        renderOnlineModal();
+        openModal("modalOnline");
+      });
+      document.getElementById("btnCopyPlan").addEventListener("click", copyPlanSummary);
+      document.getElementById("btnPrint").addEventListener("click", () => window.print());
+      document.getElementById("btnClearPlan").addEventListener("click", () => openModal("modalConfirmClear"));
+      document.getElementById("btnDoClearPlan").addEventListener("click", () => {
+        state.terms = {};
+        ensureTermArrays();
+        saveState();
+        closeModal("modalConfirmClear");
+        renderAll();
+        showToast("تم تفريغ جميع الفصول بنجاح.", "info");
+      });
+
+      // Add Year 5
+      document.getElementById("btnAddYear5").addEventListener("click", () => {
+        state.maxYears = 5;
+        saveState();
+        renderAll();
+        showToast("تمت إضافة السنة الخامسة.", "info");
+      });
+
+      // Settings inputs
+      document.getElementById("inputRegularCap").addEventListener("input", (e) => {
+        state.regularCap = parseInt(e.target.value, 10);
+        document.getElementById("valRegularCap").textContent = state.regularCap;
+        saveState();
+        renderAll();
+      });
+      document.getElementById("inputSummerCap").addEventListener("input", (e) => {
+        state.summerCap = parseInt(e.target.value, 10);
+        document.getElementById("valSummerCap").textContent = state.summerCap;
+        saveState();
+        renderAll();
+      });
+      document.getElementById("inputStrictCap").addEventListener("change", (e) => {
+        state.strictCap = e.target.checked;
+        saveState();
+        renderAll();
+      });
+
+      // Target graduation selects
+      document.getElementById("targetGradSelect").addEventListener("change", (e) => {
+        state.targetGradTermId = e.target.value;
+        saveState();
+        renderTargetGraduation();
+      });
+      document.getElementById("startTermSelect").addEventListener("change", (e) => {
+        state.startTermId = e.target.value;
+        saveState();
+        renderTargetGraduation();
+      });
+
+      // Sidebar filters
+      document.getElementById("sidebarSearch").addEventListener("input", renderSidebar);
+      document.getElementById("sidebarCatFilter").addEventListener("change", renderSidebar);
+      document.getElementById("sidebarEligibleOnly").addEventListener("change", renderSidebar);
+
+      // Modal filters
+      document.getElementById("priorSearch").addEventListener("input", renderPriorModal);
+      document.getElementById("priorCatFilter").addEventListener("change", renderPriorModal);
+      document.getElementById("btnClearPrior").addEventListener("click", () => {
+        state.priorCompleted = [];
+        saveState();
+        renderPriorModal();
+        renderAll();
+      });
+      document.getElementById("onlineSearch").addEventListener("input", renderOnlineModal);
+      document.getElementById("btnResetOnline").addEventListener("click", () => {
+        state.onlineOverrides = {};
+        saveState();
+        renderOnlineModal();
+        renderAll();
+        showToast("تمت استعادة حالة الأونلاين الافتراضية.", "info");
+      });
+      document.getElementById("pickerSearch").addEventListener("input", renderPickerModal);
+      document.getElementById("pickerEligibleOnly").addEventListener("change", renderPickerModal);
+
+      // Close modal buttons & backdrop click
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll("[id^='modal']").forEach(m => {
+        m.addEventListener("click", (e) => {
+          if (e.target === m) closeModal(m.id);
+        });
+      });
+
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
