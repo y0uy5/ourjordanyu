@@ -1,0 +1,181 @@
+/* ==========================================================================
+   محاكي الخطة الدراسية – قسم الإذاعة والتلفزيون (جامعة اليرموك)
+   ملف التنسيقات المخصصة والطباعة
+   ========================================================================== */
+
+:root {
+  --bg-page: #f3f4f6;
+  --bg-card: #ffffff;
+  --bg-elevated: #f9fafb;
+  --border-color: #e5e7eb;
+  --text-primary: #111827;
+  --text-muted: #6b7280;
+}
+
+html.dark {
+  --bg-page: #18191a;
+  --bg-card: #242526;
+  --bg-elevated: #303133;
+  --border-color: #3a3b3c;
+  --text-primary: #e4e6eb;
+  --text-muted: #b0b3b8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.surface-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+}
+
+.surface-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+}
+
+.divider-line {
+  border-color: var(--border-color);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.code-badge {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ألوان تمييز الفئات الست */
+.cat-uni_req   { border-right: 4px solid #6366f1; }
+.cat-uni_elec  { border-right: 4px solid #a855f7; }
+.cat-col_req   { border-right: 4px solid #0ea5e9; }
+.cat-col_elec  { border-right: 4px solid #14b8a6; }
+.cat-dept_req  { border-right: 4px solid #10b981; }
+.cat-dept_elec { border-right: 4px solid #f59e0b; }
+
+/* تأثيرات التفاعل وسلسلة المتطلبات */
+.course-chip {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.course-chip.highlight-self {
+  box-shadow: 0 0 0 2px #10b981;
+  transform: translateY(-1px);
+}
+
+.course-chip.highlight-prereq {
+  box-shadow: 0 0 0 2px #3b82f6;
+  background-color: rgba(59, 130, 246, 0.12) !important;
+}
+
+.course-chip.highlight-unlock {
+  box-shadow: 0 0 0 2px #10b981;
+  background-color: rgba(16, 185, 129, 0.12) !important;
+}
+
+.course-chip.highlight-dim {
+  opacity: 0.45;
+}
+
+.course-chip.has-error {
+  box-shadow: 0 0 0 2px #ef4444;
+  background-color: rgba(239, 68, 68, 0.12) !important;
+}
+
+/* مؤشرات السحب والإفلات والفصل النشط */
+.drop-active {
+  border-color: #10b981 !important;
+  background-color: rgba(16, 185, 129, 0.08) !important;
+}
+
+.semester-active {
+  box-shadow: 0 0 0 2px #10b981;
+}
+
+/* شريط التمرير */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.4);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.65);
+}
+
+/* إعدادات الطباعة وتصدير PDF */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  html,
+  body,
+  html.dark,
+  html.dark body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .surface-card,
+  .surface-elevated {
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+  }
+
+  .print-full {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .year-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 10px;
+  }
+
+  .text-muted {
+    color: #4b5563 !important;
+  }
+}
