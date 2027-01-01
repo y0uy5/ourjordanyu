@@ -455,7 +455,26 @@
           </span>
         </div>
       </div>
-
+     <div id="placementExamBox" class="rounded-2xl p-3 border divider-line surface-elevated space-y-2 mb-3">
+  <div class="flex items-center justify-between gap-2 flex-wrap">
+    <span class="text-xs font-extrabold">النجاح بامتحان المستوى (إعفاء من الاستدراكي)</span>
+    <span class="text-[10px] text-muted">إذا نجحت بالمستوى يُلغى الاستدراكي تلقائياً</span>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+    <label class="flex items-center gap-2 p-2 rounded-xl border divider-line cursor-pointer text-xs font-bold">
+      <input type="checkbox" id="placementArabic" class="rounded text-emerald-600 w-4 h-4" />
+      <span>عربي (HUM 121)</span>
+    </label>
+    <label class="flex items-center gap-2 p-2 rounded-xl border divider-line cursor-pointer text-xs font-bold">
+      <input type="checkbox" id="placementEnglish" class="rounded text-emerald-600 w-4 h-4" />
+      <span>إنجليزي (HUM 120)</span>
+    </label>
+    <label class="flex items-center gap-2 p-2 rounded-xl border divider-line cursor-pointer text-xs font-bold">
+      <input type="checkbox" id="placementComputer" class="rounded text-emerald-600 w-4 h-4" />
+      <span>حاسوب (SCI 108)</span>
+    </label>
+  </div>
+</div>
       <div id="priorCourseList" class="p-5 overflow-y-auto flex-1 space-y-4"></div>
 
       <div class="px-5 py-3.5 border-t divider-line flex items-center justify-between gap-2">
