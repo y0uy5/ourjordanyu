@@ -1131,25 +1131,7 @@
       if (hasSummer) termIds.push(makeTermId(y, "SU"));
 
       html += `
-        <div class="year-block space-y-2.5">
-          <div class="flex items-center justify-between gap-2 px-1">
-            <h2 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-              ${YEAR_NAMES[y]}
-            </h2>
-           <div class="flex items-center gap-2 flex-wrap">
-              <div class="flex items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                data-toggle-summer="${y}"
-                class="no-print text-xs font-bold px-3 py-1 rounded-xl border transition ${hasSummer ? "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20" : "surface-card hover:border-amber-500 text-muted hover:text-amber-500"}"
-              >
-                ${hasSummer ? "− إزالة الفصل الصيفي" : "+ إضافة فصل صيفي"}
-              </button>
-              ${y === 5 ? `<button type="button" data-remove-year5="true" class="no-print text-xs font-bold px-3 py-1 rounded-xl border border-red-500/40 bg-red-500/10 text-red-500 hover:bg-red-500/20 transition">− إزالة السنة الخامسة</button>` : ""}
-            </div>
-          </div>
-          <div class="grid grid-cols-1 ${hasSummer ? "xl:grid-cols-3 md:grid-cols-2 has-summer-print" : "md:grid-cols-2"} gap-3.5 print-grid">
+                <div class="year-block space-y-2.5">
             ${termIds.map((tid) => renderTermCard(tid, validation)).join("")}
           </div>
         </div>
