@@ -19,6 +19,12 @@
   const FIXED_CAPPED_CATEGORIES = ["col_elec", "dept_elec"];
   const LEGACY_UNI_ELEC_CODES = new Set(["UNI-E1", "UNI-E2", "UNI-E3", "UNI-E4"]);
 
+  const PLACEMENT_RULES = {
+    "HUM 121": { key: "arabic",   label: "اللغة العربية",    remedial: "AL 099" },
+    "HUM 120": { key: "english",  label: "اللغة الإنجليزية", remedial: "EL 099" },
+    "SCI 108": { key: "computer", label: "مهارات الحاسوب",   remedial: "COMP 099" },
+  };
+
   let state = {
     darkMode: false,
     lightDefaultV2: true,
@@ -27,6 +33,7 @@
     summerEnabled: { ...DEFAULT_SUMMER_ENABLED },
     terms: {},
     priorCompleted: [],
+    placementPassed: { arabic: false, english: false, computer: false },
     onlineOverrides: {},
     regularCap: 18,
     summerCap: 9,
@@ -34,9 +41,6 @@
     activeTermId: "Y1S1",
     targetGradTermId: "Y4S2",
     startTermId: "Y1S1",
-    priorCompleted: [],
-    placementPassed: { arabic: false, english: false, computer: false },
-    onlineOverrides: {},
   };
 
   let draggedInfo = null;
@@ -146,18 +150,6 @@
       }
     }
   }
-for (const code of Object.keys(state.onlineOverrides)) {
-      if (LEGACY_UNI_ELEC_CODES.has(code) || !isValid(code)) {
-        delete state.onlineOverrides[code];
-      }
-    }
-  }
-
-  const PLACEMENT_RULES = {
-    "HUM 121": { key: "arabic",   label: "اللغة العربية",    remedial: "AL 099" },
-    "HUM 120": { key: "english",  label: "اللغة الإنجليزية", remedial: "EL 099" },
-    "SCI 108": { key: "computer", label: "مهارات الحاسوب",   remedial: "COMP 099" },
-  };
 
   function getExemptRemedialCodes() {
     const exempt = new Set();
@@ -195,7 +187,6 @@ for (const code of Object.keys(state.onlineOverrides)) {
     return false;
   }
 
-  function getTermById(id) {
   function getTermById(id) {
     return getOrderedTerms().find((t) => t.id === id) || null;
   }
@@ -322,7 +313,8 @@ for (const code of Object.keys(state.onlineOverrides)) {
 
   function getRemainingCourses() {
     const used = getAllUsedCodes();
-    return getAllCourses().filter((c) => !used.has(c.code));
+    const exemptRemedials = getExemptRemedialCodes();
+    return getAllCourses().filter((c) => !used.has(c.code) && !exemptRemedials.has(c.code));
   }
 
   function fixUiLayout() {
@@ -421,6 +413,10 @@ for (const code of Object.keys(state.onlineOverrides)) {
       (c) => !(options.ignoreCurrentLocation && c === code)
     );
 
+    if (getExemptRemedialCodes().has(code)) {
+      return { ok: false, reason: "أنت معفى من مادة الاستدراكي بعد النجاح بامتحان المستوى." };
+    }
+
     if (state.priorCompleted.includes(code)) {
       return { ok: false, reason: "هذا المساق مُعلَّم كـ «منجز مسبقاً»." };
     }
@@ -444,6 +440,14 @@ for (const code of Object.keys(state.onlineOverrides)) {
           reason: `تجاوزت الحد الأقصى لفئة «${catMeta.label}» (${catMeta.maxCourses} ${catMeta.maxCourses === 1 ? "مساق" : "مساقات"}).`,
         };
       }
+    }
+
+    if (PLACEMENT_RULES[code] && !isPlacementOrRemedialSatisfied(code, targetTermId)) {
+      const rule = PLACEMENT_RULES[code];
+      return {
+        ok: false,
+        reason: `لا يمكن تنزيل ${code} (${rule.label}) إلا بعد النجاح بامتحان المستوى أو إنزال/إنجاز مادة الاستدراكي (${rule.remedial}) في فصل سابق.`,
+      };
     }
 
     const missingPrereqs = [];
@@ -525,6 +529,11 @@ for (const code of Object.keys(state.onlineOverrides)) {
       list.forEach((code) => {
         const course = getCourse(code);
         if (!course) return;
+
+        if (PLACEMENT_RULES[code] && !isPlacementOrRemedialSatisfied(code, term.id)) {
+          const rule = PLACEMENT_RULES[code];
+          addErr(term.id, code, `يتطلب النجاح بامتحان المستوى أو إنجاز/تنزيل الاستدراكي (${rule.remedial}) في فصل سابق.`);
+        }
 
         const missing = [];
         for (const p of course.prereqs) {
@@ -613,6 +622,12 @@ for (const code of Object.keys(state.onlineOverrides)) {
             summerEnabled: { ...DEFAULT_SUMMER_ENABLED, ...(parsed.summerEnabled || {}) },
             terms: parsed.terms && typeof parsed.terms === "object" ? parsed.terms : {},
             priorCompleted: Array.isArray(parsed.priorCompleted) ? parsed.priorCompleted : [],
+            placementPassed: {
+              arabic: false,
+              english: false,
+              computer: false,
+              ...(parsed.placementPassed && typeof parsed.placementPassed === "object" ? parsed.placementPassed : {}),
+            },
             onlineOverrides: parsed.onlineOverrides && typeof parsed.onlineOverrides === "object" ? parsed.onlineOverrides : {},
           };
 
@@ -637,6 +652,13 @@ for (const code of Object.keys(state.onlineOverrides)) {
     } catch (e) {}
     ensureTermArrays();
     scrubLegacyCodes();
+    state.placementPassed = {
+      arabic: false,
+      english: false,
+      computer: false,
+      ...(state.placementPassed || {}),
+    };
+    applyPlacementExemption();
     applyTheme();
   }
 
@@ -761,6 +783,7 @@ for (const code of Object.keys(state.onlineOverrides)) {
       state.terms[tid] = [...list];
     }
     scrubLegacyCodes();
+    applyPlacementExemption();
     state.activeTermId = "Y1S1";
     state.startTermId = "Y1S1";
     state.targetGradTermId = "Y4S1";
@@ -1408,6 +1431,13 @@ for (const code of Object.keys(state.onlineOverrides)) {
   }
 
   function renderPriorModal() {
+    const cbAr = document.getElementById("placementArabic");
+    const cbEn = document.getElementById("placementEnglish");
+    const cbCo = document.getElementById("placementComputer");
+    if (cbAr) cbAr.checked = !!state.placementPassed.arabic;
+    if (cbEn) cbEn.checked = !!state.placementPassed.english;
+    if (cbCo) cbCo.checked = !!state.placementPassed.computer;
+
     const q = document.getElementById("priorSearch").value.trim().toLowerCase();
     const cat = document.getElementById("priorCatFilter").value;
     const hrs = getPriorCompletedHours();
@@ -1424,6 +1454,7 @@ for (const code of Object.keys(state.onlineOverrides)) {
 
     const uniCounts = getUniElecCounts();
     const uniTotalUsed = UNI_ELEC_CATEGORIES.reduce((s, k) => s + uniCounts[k], 0);
+    const exemptRemedials = getExemptRemedialCodes();
 
     const container = document.getElementById("priorCourseList");
     let html = `
@@ -1436,6 +1467,7 @@ for (const code of Object.keys(state.onlineOverrides)) {
     for (const [catKey, meta] of Object.entries(CATEGORY_META)) {
       if (cat !== "all" && cat !== catKey) continue;
       const list = getAllCourses().filter((c) => {
+        if (exemptRemedials.has(c.code)) return false;
         if (c.category !== catKey) return false;
         if (!matchesQuery(c, q)) return false;
         return true;
@@ -1512,6 +1544,7 @@ for (const code of Object.keys(state.onlineOverrides)) {
         const maxC = CATEGORY_META[catKey].maxCourses;
         let added = 0;
         for (const c of catCourses) {
+          if (exemptRemedials.has(c.code)) continue;
           if (state.priorCompleted.includes(c.code)) continue;
           if (isUniElec(catKey) && !checkUniElecPlacement(catKey, c.code).ok) break;
           if (FIXED_CAPPED_CATEGORIES.includes(catKey) && countUsedInCategory(catKey) >= maxC) break;
@@ -1733,6 +1766,21 @@ for (const code of Object.keys(state.onlineOverrides)) {
       renderPriorModal();
       renderAll();
     });
+
+    const bindPlacement = (id, key) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("change", () => {
+        state.placementPassed[key] = el.checked;
+        if (el.checked) applyPlacementExemption();
+        saveState();
+        renderPriorModal();
+        renderAll();
+      });
+    };
+    bindPlacement("placementArabic", "arabic");
+    bindPlacement("placementEnglish", "english");
+    bindPlacement("placementComputer", "computer");
 
     document.getElementById("onlineSearch").addEventListener("input", renderOnlineModal);
     document.getElementById("btnResetOnline").addEventListener("click", () => {
