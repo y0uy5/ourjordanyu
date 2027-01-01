@@ -889,10 +889,10 @@
       `;
     }).join("");
 
-    const catsGridHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${standardHtml}</div>`;
+    const catsGridHtml = `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 w-full">${standardHtml}</div>`;
 
     const uniGroupHtml = `
-      <details class="group uni-elec-group rounded-2xl p-3 border divider-line space-y-2.5">
+      <details class="group uni-elec-group w-full rounded-2xl p-3 border divider-line space-y-2.5">
         <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
@@ -921,7 +921,7 @@
       </details>
     `;
 
-    pills.innerHTML = `<div class="space-y-3">${catsGridHtml}${uniGroupHtml}</div>`;
+    pills.innerHTML = `<div class="w-full space-y-3" style="flex: 1 1 100%; grid-column: 1 / -1;">${catsGridHtml}${uniGroupHtml}</div>`;
   }
 
   function renderTargetGraduation() {
