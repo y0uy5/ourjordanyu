@@ -1,6 +1,4 @@
-/* ==========================================================================
-   بيانات المساقات والخطة الاسترشادية – قسم الإذاعة والتلفزيون (132 ساعة)
-   ========================================================================== */
+
 
 window.RTV_DATA = {
   TOTAL_REQUIRED_HOURS: 132,
@@ -33,7 +31,7 @@ window.RTV_DATA = {
   },
 
   DEFAULT_COURSES: [
-    // 1) متطلبات الجامعة الإجبارية (15 ساعة محتسبة: 5 مساقات × 3 س + SA 100 بـ 0 س)
+
     {
       code: "HUM 121", name: "مهارات الاتصال والتواصل (اللغة العربية)", hours: 3, category: "uni_req", prereqs: [],
       prereqNote: "لازم تكون ناجح بالاستدراكي", equiv: ["ع 101", "AL 101"], isOnline: false
@@ -47,16 +45,13 @@ window.RTV_DATA = {
     { code: "MILT 100A", name: "العلوم العسكرية والمواطنة", hours: 3, category: "uni_req", prereqs: [], equiv: ["ع.ع 100", "MILT 100"], isOnline: true },
     { code: "SA 100",    name: "الأخلاقيات والعمل التطوعي", hours: 0, category: "uni_req", prereqs: [], equiv: [], isOnline: false },
 
-    // استدراكي (غير محسوب ضمن 132 ساعة)
     { code: "AL 099",   name: "لغة عربية - استدراكي", hours: 3, category: "remedial", prereqs: [], equiv: ["ع 099"], isOnline: true, countsInTotal: false },
     { code: "COMP 099", name: "مهارات حاسوب - استدراكي", hours: 3, category: "remedial", prereqs: [], equiv: ["ع.ح 099", "ح 099"], isOnline: false, countsInTotal: false },
     { code: "EL 099",   name: "مهارات لغة إنجليزية - استدراكي", hours: 3, category: "remedial", prereqs: [], equiv: ["ل.ز 099"], isOnline: true, countsInTotal: false },
 
-    // 2) متطلبات الجامعة الاختيارية (12 ساعة / 4 مساقات عبر الحزم الثلاث:
-    //    مساق واحد على الأقل من كل حزمة + مساق رابع إضافي من أي حزمة)
-    //    تُطرح بكل الفصول: وجاهية بالفصول العادية، وأونلاين بالفصل الصيفي
 
-    // 2) جامعة اختيارية - حزمة مساقات العلوم الاجتماعية والاقتصادية
+
+
     { code: "HUM 102", name: "المواطنة والانتماء", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
     { code: "HUM 103", name: "الإسلام فكر وحضارة", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
     { code: "HUM 108", name: "مهارات التفكير", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
@@ -69,7 +64,6 @@ window.RTV_DATA = {
     { code: "SCI 104", name: "مهارات التواصل الفعال", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
     { code: "SCI 106", name: "الإدارة وتنمية المجتمع", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
 
-    // 2) جامعة اختيارية - حزمة المساقات العلمية والتكنولوجية
     { code: "SCI 109", name: "الثقافة الرقمية", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
     { code: "SCI 101", name: "البيئة والصحة العامة", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
     { code: "SCI 102", name: "تكنولوجيا المعلومات والمجتمع", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
@@ -78,7 +72,6 @@ window.RTV_DATA = {
     { code: "SCI 110", name: "التنمية والبيئة", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
     { code: "SCI 111", name: "مبادئ الوبائيات والمناعة المجتمعية", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
 
-    // 2) جامعة اختيارية - حزمة مساقات العلوم الإنسانية
     { code: "HUM 115", name: "التربية القانونية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
     { code: "HUM 145", name: "السلامة المرورية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
     { code: "HUM 101", name: "الثقافة الإعلامية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: ["ص.ح 100"], isOnline: false, onlineInSummer: true },
@@ -91,7 +84,6 @@ window.RTV_DATA = {
     { code: "HUM 113", name: "الفكر التربوي الإسلامي", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
     { code: "HUM 123", name: "الفنون الأدائية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
 
-    // 3) متطلبات الكلية الإجبارية (21 ساعة - 7 مساقات)
     { code: "JRN 101",  name: "مدخل في الاتصال", hours: 3, category: "col_req", prereqs: [], equiv: ["ص.ا 101", "ص.ح 101"], isOnline: false },
     { code: "JRN 102",  name: "مهارات إعلامية باللغة الإنجليزية", hours: 3, category: "col_req", prereqs: [], equiv: ["ص.ح 112"], isOnline: false },
     { code: "SCI 108",  name: "مهارات حاسوب", hours: 3, category: "col_req", prereqs: [], equiv: ["ن.ح 100"], isOnline: true },
@@ -100,7 +92,6 @@ window.RTV_DATA = {
     { code: "PRA 201",  name: "مدخل في البحث الإعلامي", hours: 3, category: "col_req", prereqs: ["JRN 101"], equiv: ["ع.ن 230"], isOnline: false },
     { code: "JRN 411",  name: "تشريعات الإعلام وأخلاقياته", hours: 3, category: "col_req", prereqs: [], equiv: ["JRN 408", "ص.ح 403"], isOnline: false },
 
-    // 4) متطلبات الكلية الاختيارية (3 ساعات - مساق واحد من 5)
     { code: "RTV 101",  name: "الإعلام الأردني", hours: 3, category: "col_elec", prereqs: [], equiv: ["ات 121"], isOnline: false },
     {
       code: "JRN 271",  name: "التصوير الصحفي الرقمي", hours: 3, category: "col_elec", prereqs: ["JRN 141"],
@@ -110,7 +101,6 @@ window.RTV_DATA = {
     { code: "PRA 313",  name: "العلاقات العامة الرقمية", hours: 3, category: "col_elec", prereqs: [], equiv: [], isOnline: false },
     { code: "STAT 108", name: "مدخل إلى الإحصاء (لطلبة كلية الإعلام)", hours: 3, category: "col_elec", prereqs: [], equiv: [], isOnline: false },
 
-    // 5) متطلبات القسم الإجبارية (66 ساعة - 21 مساقاً)
     { code: "JRN 141", name: "مبادئ التحرير الصحفي", hours: 3, category: "dept_req", prereqs: [], equiv: ["RTV 211", "JRN 111", "ص.ح 110"], isOnline: false },
     { code: "PRA 112", name: "مبادئ العلاقات العامة", hours: 3, category: "dept_req", prereqs: [], equiv: ["PRA 111"], isOnline: false },
     { code: "RTV 111", name: "مبادئ الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: [], equiv: ["ات 120"], isOnline: false },
@@ -141,7 +131,6 @@ window.RTV_DATA = {
     { code: "RTV 441", name: "الفيلم الوثائقي", hours: 3, category: "dept_req", prereqs: ["RTV 341"], equiv: ["ات 423"], isOnline: false },
     { code: "RTV 443", name: "الصحافة الاستقصائية في الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: ["RTV 341"], equiv: [], isOnline: false },
 
-    // 6) متطلبات القسم الاختيارية (15 ساعة - 5 مساقات من 12)
     { code: "RTV 245",  name: "التصميم الرقمي للهويات المرئية", hours: 3, category: "dept_elec", prereqs: ["RTV 122"], equiv: [], isOnline: false },
     { code: "RTV 251",  name: "الاتصال والمجتمع", hours: 3, category: "dept_elec", prereqs: ["JRN 101"], equiv: ["ات 226"], isOnline: false },
     { code: "RTV 442",  name: "الحملات الإعلامية", hours: 3, category: "dept_elec", prereqs: ["RTV 341"], equiv: ["ات 424"], isOnline: false },
@@ -159,7 +148,6 @@ window.RTV_DATA = {
     { code: "TOUR 232", name: "مهارات الاتصال السياحي", hours: 3, category: "dept_elec", prereqs: [], equiv: ["اس 110"], isOnline: false },
   ],
 
-  // توزيع الخطة الاسترشادية الكاملة (132 ساعة) بدون تجاوز سقف أي فصل (عادي <= 18، صيفي <= 9)
   PRESET_PLAN: {
     Y1S1: ["JRN 101", "JRN 102", "RTV 111", "HUM 121", "HUM 120", "SA 100"],
     Y1S2: ["JRN 141", "PRA 112", "SCI 108", "RTV 121", "HUM 124", "HUM 146"],
