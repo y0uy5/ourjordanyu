@@ -21,16 +21,16 @@
   --md-error-container: #fee2e2;
   --md-on-error-container: #991b1b;
 
-  --md-surface: #f8fafc;
-  --md-surface-container-low: #f1f5f9;
-  --md-surface-container: #ffffff;
-  --md-surface-container-high: #e2e8f0;
-  --md-surface-container-highest: #cbd5e1;
+  --md-surface: #eef2f6;                  /* خلفية الصفحة (أهدأ من #f8fafc) */
+  --md-surface-container-low: #f4f6f9;    /* البطاقات الثانوية */
+  --md-surface-container: #f9fafb;        /* البطاقات الرئيسية بدل الأبيض الصريح #ffffff */
+  --md-surface-container-high: #e5eaf0;   /* حقول الإدخال والتمييز */
+  --md-surface-container-highest: #d5dce4;/* خلفية شريط التقدم */
 
-  --md-on-surface: #1f2937;
-  --md-on-surface-variant: #4b5563;
+  --md-on-surface: #1e293b;               /* نص أساسي ناعم بدل الأسود الحاد */
+  --md-on-surface-variant: #475569;       /* نص ثانوي واضح ومريح */
   --md-outline: #94a3b8;
-  --md-outline-variant: #e2e8f0;
+  --md-outline-variant: #cbd5e1;          /* حدود أهدأ وأنعم */
 
   /* Compatibility aliases */
   --bg-page: var(--md-surface);
