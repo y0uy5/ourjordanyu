@@ -13,10 +13,15 @@
     STORAGE_KEY,
     YEAR_NAMES,
     PRESET_PLAN,
+    UNI_ELEC_CATEGORIES = ["uni_elec_a", "uni_elec_b", "uni_elec_c"],
+    UNI_ELEC_TOTAL_HOURS = 12,
+    UNI_ELEC_TOTAL_COURSES = 4,
+    UNI_ELEC_MIN_PER_BUNDLE = 1,
+    UNI_ELEC_MAX_PER_BUNDLE = 2,
   } = window.RTV_DATA;
 
-  const DEFAULT_SUMMER_ENABLED = { 1: false, 2: false, 3: true, 4: true, 5: false };
-  const CAPPED_CATEGORIES = ["col_elec", "dept_elec", "uni_elec_a", "uni_elec_b", "uni_elec_c"];
+  const DEFAULT_SUMMER_ENABLED = { 1: false, 2: false, 3: true, 4: false, 5: false };
+  const FIXED_CAPPED_CATEGORIES = ["col_elec", "dept_elec"];
   const LEGACY_UNI_ELEC_CODES = new Set(["UNI-E1", "UNI-E2", "UNI-E3", "UNI-E4"]);
 
   // ==================== حالة التطبيق ====================
@@ -49,6 +54,10 @@
       .replace(/'/g, "&#39;");
   }
 
+  function isUniElec(category) {
+    return UNI_ELEC_CATEGORIES.includes(category);
+  }
+
   function matchesQuery(course, rawQuery) {
     if (!rawQuery) return true;
     const norm = (s) =>
@@ -67,10 +76,33 @@
   function getCourse(code) {
     const base = DEFAULT_COURSES.find((c) => c.code === code);
     if (!base) return null;
-    const isOnline = Object.prototype.hasOwnProperty.call(state.onlineOverrides, code)
-      ? state.onlineOverrides[code]
-      : base.isOnline;
-    return { ...base, isOnline };
+    const hasOnlineOverride = Object.prototype.hasOwnProperty.call(state.onlineOverrides, code);
+    const isOnline = hasOnlineOverride ? !!state.onlineOverrides[code] : !!base.isOnline;
+    return { ...base, isOnline, hasOnlineOverride };
+  }
+
+  function isCourseOnlineForTerm(course, term) {
+    if (!course) return false;
+    if (course.hasOnlineOverride) return !!course.isOnline;
+    if (course.onlineInSummer && term && term.type === "summer") return true;
+    return !!course.isOnline;
+  }
+
+  function getModalityBadgeHtml(course, term, compact = false) {
+    const onlineHere = isCourseOnlineForTerm(course, term);
+    const pad = compact ? "text-[9px] px-1.5 py-0.5" : "text-[10px] px-1.5 py-0.5";
+
+    if (course.onlineInSummer && !course.hasOnlineOverride) {
+      if (term && term.type === "summer") {
+        return `<span class="${pad} font-bold rounded badge-online">${compact ? "أونلاين" : "أونلاين (بالصيفي)"}</span>`;
+      }
+      return `<span class="${pad} font-bold rounded badge-neutral">${compact ? "وجاهي" : "وجاهي (أونلاين صيفاً)"}</span>`;
+    }
+
+    if (onlineHere) {
+      return `<span class="${pad} font-bold rounded badge-online">أونلاين</span>`;
+    }
+    return "";
   }
 
   function getAllCourses() {
@@ -189,6 +221,47 @@
     return count;
   }
 
+  function getUniElecCounts(excludeCode = null) {
+    const counts = {};
+    for (const cat of UNI_ELEC_CATEGORIES) {
+      counts[cat] = countUsedInCategory(cat, excludeCode);
+    }
+    return counts;
+  }
+
+  function checkUniElecPlacement(targetCategory, excludeCode = null) {
+    const counts = getUniElecCounts(excludeCode);
+    const totalUsed = UNI_ELEC_CATEGORIES.reduce((s, cat) => s + counts[cat], 0);
+    if (totalUsed >= UNI_ELEC_TOTAL_COURSES) {
+      return {
+        ok: false,
+        reason: `اكتملت متطلبات الجامعة الاختيارية (${UNI_ELEC_TOTAL_COURSES} مساقات / ${UNI_ELEC_TOTAL_HOURS} ساعة موزعة على الحزم الثلاث).`,
+      };
+    }
+
+    const targetCount = counts[targetCategory] || 0;
+    if (targetCount >= UNI_ELEC_MAX_PER_BUNDLE) {
+      return {
+        ok: false,
+        reason: "الحد الأقصى في الحزمة الواحدة مساقان (6 ساعات)، ليبقى مساق واحد على الأقل لكل من الحزمتين الأخريين.",
+      };
+    }
+
+    const projectedMinNeeded = UNI_ELEC_CATEGORIES.reduce((sum, cat) => {
+      const c = cat === targetCategory ? targetCount + 1 : counts[cat];
+      return sum + Math.max(UNI_ELEC_MIN_PER_BUNDLE, c);
+    }, 0);
+
+    if (projectedMinNeeded > UNI_ELEC_TOTAL_COURSES) {
+      return {
+        ok: false,
+        reason: "سبق واخترت مساقاً إضافياً (6 ساعات) في حزمة أخرى؛ يجب أخذ مساق واحد على الأقل من كل حزمة من الحزم الثلاث.",
+      };
+    }
+
+    return { ok: true, reason: "" };
+  }
+
   function getRemainingCourses() {
     const used = getAllUsedCodes();
     return getAllCourses().filter((c) => !used.has(c.code));
@@ -301,9 +374,15 @@
       return { ok: false, reason: `المساق موجود بالفعل في ${getTermById(loc.termId)?.label || loc.termId}.` };
     }
 
-    // سقف المواد الاختيارية (الكلية، القسم، وحزم الجامعة الثلاث)
+    // قواعد حزم الجامعة الاختيارية (12 ساعة: مساق واحد على الأقل من كل حزمة + الرابع من أي حزمة)
+    if (isUniElec(course.category)) {
+      const bundleCheck = checkUniElecPlacement(course.category, code);
+      if (!bundleCheck.ok) return bundleCheck;
+    }
+
+    // سقف المواد الاختيارية الثابت (الكلية والقسم)
     const catMeta = CATEGORY_META[course.category];
-    if (CAPPED_CATEGORIES.includes(course.category)) {
+    if (FIXED_CAPPED_CATEGORIES.includes(course.category)) {
       const currentCount = countUsedInCategory(course.category, code);
       if (currentCount >= catMeta.maxCourses) {
         return {
@@ -326,7 +405,7 @@
       return { ok: false, reason: `يتطلب إنجاز (${missingPrereqs.join("، ")}) في فصل سابق.` };
     }
 
-    // شروط الفصل الصيفي الحصري (التدريب الميداني وحزم الجامعة الاختيارية)
+    // شروط الفصل الصيفي الحصري (التدريب الميداني)
     if (course.summerOnly && term.type !== "summer") {
       return { ok: false, reason: `${course.code} يُطرح في الفصل الصيفي حصراً.` };
     }
@@ -349,16 +428,16 @@
     }
 
     if (course.onlyOnlineCoReq) {
-      const nonOnline = existingList.filter((cCode) => !getCourse(cCode)?.isOnline);
+      const nonOnline = existingList.filter((cCode) => !isCourseOnlineForTerm(getCourse(cCode), term));
       if (nonOnline.length > 0) {
         return {
           ok: false,
-          reason: `لا يمكن تنزيل مواد غير أونلاين مع التدريب الميداني في نفس الفصل الصيفي (${nonOnline.join("، ")}).`,
+          reason: `لا يمكن تنزيل مواد وجاهية مع التدريب الميداني في نفس الفصل الصيفي (${nonOnline.join("، ")}).`,
         };
       }
     }
 
-    if (existingList.includes("RTV 322") && !course.isOnline) {
+    if (existingList.includes("RTV 322") && !isCourseOnlineForTerm(course, term)) {
       return {
         ok: false,
         reason: "هذا الفصل يحتوي على التدريب الميداني — يُسمح فقط بإضافة المواد الأونلاين.",
@@ -416,11 +495,40 @@
             addErr(term.id, code, `رصيدك قبل الصيفي ${priorHrs} ساعة (المطلوب ${course.minPriorHours} ساعة).`);
           }
         }
-        if (hasTraining && code !== "RTV 322" && !course.isOnline) {
+        if (hasTraining && code !== "RTV 322" && !isCourseOnlineForTerm(course, term)) {
           addErr(term.id, code, "مادة غير أونلاين متعارضة مع التدريب الميداني في نفس الفصل الصيفي.");
         }
       });
     });
+
+    // التحقق الشامل من توزيع حزم الجامعة الاختيارية (في حال وجود بيانات قديمة محفوظة)
+    const uniCounts = getUniElecCounts();
+    const uniTotal = UNI_ELEC_CATEGORIES.reduce((s, cat) => s + uniCounts[cat], 0);
+    const uniMinNeeded = UNI_ELEC_CATEGORIES.reduce(
+      (s, cat) => s + Math.max(UNI_ELEC_MIN_PER_BUNDLE, uniCounts[cat]),
+      0
+    );
+    if (uniTotal > UNI_ELEC_TOTAL_COURSES || uniMinNeeded > UNI_ELEC_TOTAL_COURSES) {
+      const msg =
+        uniTotal > UNI_ELEC_TOTAL_COURSES
+          ? `تجاوزت الحد الأقصى لمجموع حزم الجامعة الاختيارية (${UNI_ELEC_TOTAL_COURSES} مساقات / ${UNI_ELEC_TOTAL_HOURS} ساعة).`
+          : "توزيع حزم الجامعة الاختيارية غير صالح: يُسمح بمساق إضافي واحد (6 ساعات) في حزمة واحدة فقط، مع مساق واحد على الأقل من كل حزمة.";
+      let flagged = false;
+      for (const term of ordered) {
+        for (const code of state.terms[term.id] || []) {
+          const c = getCourse(code);
+          if (c && isUniElec(c.category)) {
+            addErr(term.id, code, msg);
+            flagged = true;
+            break;
+          }
+        }
+        if (flagged) break;
+      }
+      if (!flagged) {
+        errors.push({ termId: "", code: "الجامعة الاختيارية", message: msg });
+      }
+    }
 
     return { errors, errorMap };
   }
@@ -604,7 +712,11 @@
       lines.push(`\n[${term.label} – ${hrs} ساعة]`);
       list.forEach((code) => {
         const c = getCourse(code);
-        lines.push(`• ${c.code} – ${c.name} (${c.hours} س)${c.isOnline ? " [أونلاين]" : ""}`);
+        const onlineHere = isCourseOnlineForTerm(c, term);
+        const modeTag = c.onlineInSummer && !c.hasOnlineOverride
+          ? (onlineHere ? " [أونلاين]" : " [وجاهي]")
+          : (onlineHere ? " [أونلاين]" : "");
+        lines.push(`• ${c.code} – ${c.name} (${c.hours} س)${modeTag}`);
       });
     });
     lines.push("\n========================================");
@@ -636,6 +748,7 @@
   }
 
   function focusTerm(termId) {
+    if (!termId) return;
     state.activeTermId = termId;
     saveState();
     renderAll();
@@ -696,22 +809,29 @@
 
     const pills = document.getElementById("categoryPills");
     const used = getAllUsedCodes();
-    pills.innerHTML = Object.entries(CATEGORY_META)
-      .filter(([, meta]) => !meta.hiddenInSummary)
-      .map(([catKey, meta]) => {
-        let hrs = 0;
-        used.forEach((code) => {
-          const c = getCourse(code);
-          if (c && c.category === catKey) hrs += c.hours;
-        });
+    const hoursByCat = {};
+    for (const key of Object.keys(CATEGORY_META)) hoursByCat[key] = 0;
+    used.forEach((code) => {
+      const c = getCourse(code);
+      if (c && Object.prototype.hasOwnProperty.call(hoursByCat, c.category)) {
+        hoursByCat[c.category] += c.hours;
+      }
+    });
+
+    // 1) البطاقات الخمس الرئيسية
+    const standardOrder = ["uni_req", "col_req", "col_elec", "dept_req", "dept_elec"];
+    const standardHtml = standardOrder
+      .map((catKey) => {
+        const meta = CATEGORY_META[catKey];
+        const hrs = hoursByCat[catKey] || 0;
         const done = hrs >= meta.reqHours;
         const catPct = Math.min(100, Math.round((hrs / meta.reqHours) * 100));
         return `
-          <div class="cat-card rounded-xl p-2.5 flex flex-col gap-1.5 ${done ? "is-done" : ""}">
+          <div data-cat="${catKey}" title="${escapeHtml(meta.label)}" class="cat-card rounded-xl p-2.5 flex flex-col gap-1.5 ${done ? "is-done" : ""}">
             <div class="flex items-center justify-between gap-1.5">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="w-2 h-2 rounded-full shrink-0 ${meta.dot}"></span>
-                <span class="text-[11px] font-bold truncate">${meta.label}</span>
+                <span class="text-[11px] font-bold leading-snug">${escapeHtml(meta.label)}</span>
               </div>
               ${done ? `<svg class="w-3.5 h-3.5 text-brand shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>` : ""}
             </div>
@@ -726,6 +846,77 @@
         `;
       })
       .join("");
+
+    // 2) بطاقة الجامعة الاختيارية الموحّدة (12 ساعة عبر 3 حزم)
+    const uniTotalHrs = UNI_ELEC_CATEGORIES.reduce((s, cat) => s + (hoursByCat[cat] || 0), 0);
+    const allBundlesCovered = UNI_ELEC_CATEGORIES.every((cat) => (hoursByCat[cat] || 0) >= 3);
+    const uniDone = uniTotalHrs === UNI_ELEC_TOTAL_HOURS && allBundlesCovered;
+    const uniPct = Math.min(100, Math.round((uniTotalHrs / UNI_ELEC_TOTAL_HOURS) * 100));
+
+    const bundlesHtml = UNI_ELEC_CATEGORIES.map((catKey) => {
+      const meta = CATEGORY_META[catKey];
+      const hrs = hoursByCat[catKey] || 0;
+      const hasMin = hrs >= 3;
+      const hasExtra = hrs >= 6;
+      const catPct = Math.min(100, Math.round((hrs / 3) * 100));
+
+      let statusPill = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-amber shrink-0">متبقّي مساق</span>`;
+      if (hasExtra) {
+        statusPill = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-brand shrink-0">أساسي + إضافي</span>`;
+      } else if (hasMin) {
+        statusPill = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-brand shrink-0">أساسي ✓</span>`;
+      }
+
+      return `
+        <div data-cat="${catKey}" title="${escapeHtml(meta.label)}" class="cat-card rounded-xl p-2.5 flex flex-col gap-1.5 ${hasMin ? "is-done" : ""}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start gap-1.5 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0 mt-1.5 ${meta.dot}"></span>
+              <span class="text-[11px] font-bold leading-snug">${escapeHtml(meta.label)}</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5">
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-sm font-extrabold code-badge ${hasMin ? "text-brand" : ""}">${hrs}</span>
+              <span class="text-[10px] font-semibold text-muted">ساعة (3–6 س)</span>
+            </div>
+            ${statusPill}
+          </div>
+          <div class="w-full h-1 rounded-full progress-track overflow-hidden">
+            <div class="h-full cat-bar-${catKey} transition-all duration-300" style="width: ${catPct}%"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const uniGroupHtml = `
+      <div class="uni-elec-group rounded-2xl p-3 border divider-line bg-[var(--md-surface-container-low)] space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="w-2.5 h-2.5 rounded-full bg-purple-500 shrink-0"></span>
+              <span class="text-xs font-extrabold">متطلبات الجامعة الاختيارية (الحزم الثلاث معاً)</span>
+              ${uniDone ? `<svg class="w-4 h-4 text-brand shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>` : ""}
+            </div>
+            <p class="text-[11px] text-muted mt-0.5 leading-snug">
+              مساق واحد على الأقل من كل حزمة + مساق رابع إضافي من أي حزمة (وجاهي بالفصول العادية • أونلاين بالصيفي)
+            </p>
+          </div>
+          <div class="flex items-baseline gap-1.5 shrink-0">
+            <span dir="ltr" class="text-base font-extrabold code-badge ${uniDone ? "text-brand" : ""}" style="unicode-bidi: isolate;">${uniTotalHrs}/${UNI_ELEC_TOTAL_HOURS}</span>
+            <span class="text-[11px] font-semibold text-muted">ساعة</span>
+          </div>
+        </div>
+        <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
+          <div class="h-full bg-purple-500 transition-all duration-300" style="width: ${uniPct}%"></div>
+        </div>
+        <div class="uni-elec-bundles">
+          ${bundlesHtml}
+        </div>
+      </div>
+    `;
+
+    pills.innerHTML = standardHtml + uniGroupHtml;
   }
 
   function renderTargetGraduation() {
@@ -799,11 +990,11 @@
     document.getElementById("errorCount").textContent = validation.errors.length;
     list.innerHTML = validation.errors
       .map((e) => {
-        const tLabel = getTermById(e.termId)?.label || e.termId;
+        const tLabel = e.termId ? (getTermById(e.termId)?.label || e.termId) : "المواد المنجزة";
         return `
           <li class="flex items-center justify-between gap-2">
             <span>• <strong class="code-badge">${escapeHtml(e.code)}</strong> في (${escapeHtml(tLabel)}): ${escapeHtml(e.message)}</span>
-            <button type="button" data-focus-term="${escapeHtml(e.termId)}" class="shrink-0 underline font-bold hover:opacity-80">انتقال</button>
+            ${e.termId ? `<button type="button" data-focus-term="${escapeHtml(e.termId)}" class="shrink-0 underline font-bold hover:opacity-80">انتقال</button>` : ""}
           </li>
         `;
       })
@@ -861,7 +1052,7 @@
                 <div class="flex items-center flex-wrap gap-1.5">
                   <span class="text-xs font-extrabold code-badge">${escapeHtml(c.code)}</span>
                   <span class="text-[10px] font-bold px-1.5 py-0.5 rounded badge-neutral"><span class="code-badge">${c.hours}</span> س</span>
-                  ${c.isOnline ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded badge-online">أونلاين</span>` : ""}
+                  ${getModalityBadgeHtml(c, activeTerm, false)}
                   ${c.summerOnly ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded badge-amber">صيفي حصراً</span>` : ""}
                 </div>
                 <p class="text-xs font-semibold mt-1 leading-snug">${escapeHtml(c.name)}</p>
@@ -1036,7 +1227,7 @@
                   <div class="flex items-center flex-wrap gap-1">
                     <span class="text-[11px] font-extrabold code-badge">${escapeHtml(c.code)}</span>
                     <span class="text-[10px] font-bold text-muted code-badge">(${c.hours})</span>
-                    ${c.isOnline ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded badge-online">أونلاين</span>` : ""}
+                    ${getModalityBadgeHtml(c, term, true)}
                     ${c.summerOnly ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded badge-amber">صيفي</span>` : ""}
                   </div>
                   <p class="text-[11px] font-semibold leading-snug mt-0.5">${escapeHtml(c.name)}</p>
@@ -1070,7 +1261,7 @@
           </span>
         </div>
 
-        ${isSummer ? `<div class="text-[10px] font-bold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">فصل صيفي — يُسمح بالتدريب الميداني وحزم الاختياري هنا</div>` : ""}
+        ${isSummer ? `<div class="text-[10px] font-bold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">فصل صيفي — يُسمح بالتدريب الميداني، وحزم الجامعة الاختيارية تُحسب أونلاين هنا</div>` : ""}
 
         <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
           <div class="h-full ${barColor} transition-all duration-300" style="width: ${pct}%"></div>
@@ -1147,8 +1338,17 @@
       b80.className = "px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400";
     }
 
+    const uniCounts = getUniElecCounts();
+    const uniTotalUsed = UNI_ELEC_CATEGORIES.reduce((s, k) => s + uniCounts[k], 0);
+
     const container = document.getElementById("priorCourseList");
-    let html = "";
+    let html = `
+      <div class="rounded-xl px-3 py-2 text-[11px] font-semibold bg-[var(--md-surface-container-low)] border divider-line text-muted">
+        حزم الجامعة الاختيارية (أ، ب، ج): المحدد حالياً <strong class="code-badge text-brand">${uniTotalUsed}/${UNI_ELEC_TOTAL_COURSES}</strong> مساقات (${uniTotalUsed * 3}/${UNI_ELEC_TOTAL_HOURS} ساعة) — مساق على الأقل من كل حزمة + الرابع من أي حزمة.
+      </div>
+    `;
+    let hasResults = false;
+
     for (const [catKey, meta] of Object.entries(CATEGORY_META)) {
       if (cat !== "all" && cat !== catKey) continue;
       const list = getAllCourses().filter((c) => {
@@ -1157,15 +1357,20 @@
         return true;
       });
       if (list.length === 0) continue;
+      hasResults = true;
+
+      const headerSubtitle = isUniElec(catKey)
+        ? "(مساق واحد على الأقل – 3 إلى 6 ساعات)"
+        : `(${meta.reqHours} ساعة)`;
 
       html += `
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <h4 class="text-xs font-extrabold flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full ${meta.dot}"></span>
-              ${meta.label} (${meta.reqHours} ساعة)
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h4 class="text-xs font-extrabold flex items-center gap-1.5 leading-snug">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${meta.dot}"></span>
+              <span>${escapeHtml(meta.label)} <span class="font-semibold text-muted">${headerSubtitle}</span></span>
             </h4>
-            <button type="button" data-select-cat="${catKey}" class="text-[11px] font-bold text-emerald-500 hover:underline">تحديد الكل</button>
+            ${!isUniElec(catKey) ? `<button type="button" data-select-cat="${catKey}" class="text-[11px] font-bold text-emerald-500 hover:underline shrink-0">تحديد الكل</button>` : ""}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             ${list.map((c) => {
@@ -1188,12 +1393,21 @@
         </div>
       `;
     }
-    container.innerHTML = html || `<p class="text-center text-xs text-muted py-6">لا توجد نتائج مطابقة.</p>`;
+    container.innerHTML = hasResults ? html : `<p class="text-center text-xs text-muted py-6">لا توجد نتائج مطابقة.</p>`;
 
     container.querySelectorAll("[data-prior-code]").forEach((cb) => {
       cb.addEventListener("change", () => {
         const code = cb.dataset.priorCode;
+        const course = getCourse(code);
         if (cb.checked) {
+          if (course && isUniElec(course.category)) {
+            const check = checkUniElecPlacement(course.category, code);
+            if (!check.ok) {
+              cb.checked = false;
+              showToast(check.reason, "error");
+              return;
+            }
+          }
           if (!state.priorCompleted.includes(code)) state.priorCompleted.push(code);
           for (const tid of Object.keys(state.terms)) {
             state.terms[tid] = state.terms[tid].filter((x) => x !== code);
@@ -1215,7 +1429,8 @@
         let added = 0;
         for (const c of catCourses) {
           if (state.priorCompleted.includes(c.code)) continue;
-          if (CAPPED_CATEGORIES.includes(catKey) && countUsedInCategory(catKey) >= maxC) break;
+          if (isUniElec(catKey) && !checkUniElecPlacement(catKey, c.code).ok) break;
+          if (FIXED_CAPPED_CATEGORIES.includes(catKey) && countUsedInCategory(catKey) >= maxC) break;
           state.priorCompleted.push(c.code);
           for (const tid of Object.keys(state.terms)) {
             state.terms[tid] = state.terms[tid].filter((x) => x !== c.code);
@@ -1235,28 +1450,35 @@
     const body = document.getElementById("onlineTableBody");
     const list = getAllCourses().filter((c) => matchesQuery(c, q));
     body.innerHTML = list
-      .map(
-        (c) => `
-      <tr class="border-b divider-line">
-        <td class="py-2 px-2 font-extrabold code-badge whitespace-nowrap">${escapeHtml(c.code)}</td>
-        <td class="py-2 px-2 font-semibold">${escapeHtml(c.name)}</td>
-        <td class="py-2 px-2 text-center code-badge">${c.hours}</td>
-        <td class="py-2 px-2 text-muted code-badge">${c.prereqs.length ? escapeHtml(c.prereqs.join("، ")) : "—"}</td>
-        <td class="py-2 px-2 text-center">
-          <label class="inline-flex items-center cursor-pointer">
-            <input type="checkbox" data-online-code="${escapeHtml(c.code)}" ${c.isOnline ? "checked" : ""} class="sr-only peer" />
-            <div class="w-9 h-5 bg-gray-400/40 peer-focus:outline-none rounded-full peer peer-checked:bg-blue-500 relative transition after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:-translate-x-4"></div>
-          </label>
-        </td>
-      </tr>
-    `
-      )
+      .map((c) => {
+        let modeNote = "";
+        if (c.onlineInSummer && !c.hasOnlineOverride) {
+          modeNote = `<div class="mt-0.5"><span class="text-[10px] font-bold px-1.5 py-0.5 rounded badge-amber">وجاهي عادي • أونلاين صيفاً</span></div>`;
+        } else if (c.hasOnlineOverride) {
+          modeNote = `<div class="mt-0.5"><span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${c.isOnline ? "badge-online" : "badge-neutral"}">${c.isOnline ? "مخصّص: أونلاين دائماً" : "مخصّص: وجاهي دائماً"}</span></div>`;
+        }
+        return `
+          <tr class="border-b divider-line">
+            <td class="py-2 px-2 font-extrabold code-badge whitespace-nowrap">${escapeHtml(c.code)}</td>
+            <td class="py-2 px-2 font-semibold">${escapeHtml(c.name)}${modeNote}</td>
+            <td class="py-2 px-2 text-center code-badge">${c.hours}</td>
+            <td class="py-2 px-2 text-muted code-badge">${c.prereqs.length ? escapeHtml(c.prereqs.join("، ")) : "—"}</td>
+            <td class="py-2 px-2 text-center">
+              <label class="inline-flex items-center cursor-pointer" title="تفعيل لإبقاء المادة أونلاين دائماً أو تعطيل لتخصيصها كوجاهية دائماً">
+                <input type="checkbox" data-online-code="${escapeHtml(c.code)}" ${c.isOnline ? "checked" : ""} class="sr-only peer" />
+                <div class="w-9 h-5 bg-gray-400/40 peer-focus:outline-none rounded-full peer peer-checked:bg-blue-500 relative transition after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:-translate-x-4"></div>
+              </label>
+            </td>
+          </tr>
+        `;
+      })
       .join("");
 
     body.querySelectorAll("[data-online-code]").forEach((cb) => {
       cb.addEventListener("change", () => {
         state.onlineOverrides[cb.dataset.onlineCode] = cb.checked;
         saveState();
+        renderOnlineModal();
         renderAll();
       });
     });
@@ -1297,7 +1519,7 @@
               <div class="flex items-center flex-wrap gap-1.5">
                 <span class="text-xs font-extrabold code-badge">${escapeHtml(c.code)}</span>
                 <span class="text-[10px] text-muted code-badge">${c.hours} س</span>
-                ${c.isOnline ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded badge-online">أونلاين</span>` : ""}
+                ${getModalityBadgeHtml(c, term, false)}
                 ${c.summerOnly ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded badge-amber">صيفي حصراً</span>` : ""}
               </div>
               <p class="text-xs font-semibold mt-0.5">${escapeHtml(c.name)}</p>
