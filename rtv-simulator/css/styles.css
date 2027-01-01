@@ -1,27 +1,87 @@
 /* ==========================================================================
    محاكي الخطة الدراسية – قسم الإذاعة والتلفزيون (جامعة اليرموك)
-   ملف التنسيقات المخصصة والطباعة
+   ملف التنسيقات المخصصة والطباعة – Material Design 3
    ========================================================================== */
 
 :root {
-  --bg-page: #f3f4f6;
-  --bg-card: #ffffff;
-  --bg-elevated: #f9fafb;
-  --border-color: #e5e7eb;
-  --text-primary: #111827;
-  --text-muted: #6b7280;
+  /* Material Design 3 Tokens – Light Mode (Emerald Academic Theme) */
+  --md-primary: #006c4c;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #89f8c7;
+  --md-on-primary-container: #002114;
+
+  --md-secondary-container: #cfe9d9;
+  --md-on-secondary-container: #092016;
+
+  --md-tertiary: #a65f00;
+  --md-tertiary-container: #ffdcc1;
+  --md-on-tertiary-container: #301400;
+
+  --md-error: #ba1a1a;
+  --md-error-container: #ffdad6;
+  --md-on-error-container: #410002;
+
+  --md-surface: #f5fbf7;
+  --md-surface-container-low: #eff5f0;
+  --md-surface-container: #ffffff;
+  --md-surface-container-high: #e8efe9;
+  --md-surface-container-highest: #dde4de;
+
+  --md-on-surface: #171d1a;
+  --md-on-surface-variant: #404944;
+  --md-outline: #707973;
+  --md-outline-variant: #c4cec7;
+
+  /* Compatibility aliases */
+  --bg-page: var(--md-surface);
+  --bg-card: var(--md-surface-container);
+  --bg-elevated: var(--md-surface-container-low);
+  --border-color: var(--md-outline-variant);
+  --text-primary: var(--md-on-surface);
+  --text-muted: var(--md-on-surface-variant);
 }
 
 html.dark {
-  --bg-page: #18191a;
-  --bg-card: #242526;
-  --bg-elevated: #303133;
-  --border-color: #3a3b3c;
-  --text-primary: #e4e6eb;
-  --text-muted: #b0b3b8;
+  /* Material Design 3 Tokens – Dark Mode */
+  --md-primary: #6ddbae;
+  --md-on-primary: #003825;
+  --md-primary-container: #005138;
+  --md-on-primary-container: #89f8c7;
+
+  --md-secondary-container: #354b40;
+  --md-on-secondary-container: #cfe9d9;
+
+  --md-tertiary: #ffb77c;
+  --md-tertiary-container: #633b00;
+  --md-on-tertiary-container: #ffdcc1;
+
+  --md-error: #ffb4ab;
+  --md-error-container: #93000a;
+  --md-on-error-container: #ffdad6;
+
+  --md-surface: #0f1512;
+  --md-surface-container-low: #171d1a;
+  --md-surface-container: #1b211e;
+  --md-surface-container-high: #252b28;
+  --md-surface-container-highest: #303632;
+
+  --md-on-surface: #dfe4e0;
+  --md-on-surface-variant: #bfc9c2;
+  --md-outline: #89938d;
+  --md-outline-variant: #3c4540;
+
+  /* Compatibility aliases */
+  --bg-page: var(--md-surface);
+  --bg-card: var(--md-surface-container);
+  --bg-elevated: var(--md-surface-container-low);
+  --border-color: var(--md-outline-variant);
+  --text-primary: var(--md-on-surface);
+  --text-muted: var(--md-on-surface-variant);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -32,14 +92,38 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* الأسطح والحاويات بأسلوب M3 */
 .surface-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
+  border-radius: 16px;
 }
 
 .surface-elevated {
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+.term-card {
+  background-color: var(--md-surface-container-low);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 20px;
+}
+
+.term-card.is-summer {
+  background-color: color-mix(in srgb, var(--md-tertiary-container) 35%, var(--md-surface-container-low));
+  border-color: color-mix(in srgb, var(--md-tertiary) 45%, var(--md-outline-variant));
+}
+
+.cat-card {
+  background-color: var(--md-surface-container-low);
+  border: 1px solid var(--md-outline-variant);
+}
+
+.cat-card.is-done {
+  background-color: color-mix(in srgb, var(--md-primary-container) 30%, var(--md-surface-container-low));
+  border-color: color-mix(in srgb, var(--md-primary) 50%, var(--md-outline-variant));
 }
 
 .divider-line {
@@ -50,10 +134,48 @@ body {
   color: var(--text-muted);
 }
 
+.text-brand {
+  color: var(--md-primary);
+}
+
 .code-badge {
   direction: ltr;
   unicode-bidi: isolate;
   font-variant-numeric: tabular-nums;
+}
+
+/* شارات الحالة بأدوار M3 */
+.badge-neutral {
+  background-color: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+}
+
+.badge-brand {
+  background-color: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.badge-amber {
+  background-color: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+}
+
+.badge-danger {
+  background-color: var(--md-error-container);
+  color: var(--md-on-error-container);
+}
+
+.badge-online {
+  background-color: color-mix(in srgb, #0ea5e9 18%, transparent);
+  color: #0284c7;
+}
+
+html.dark .badge-online {
+  color: #7dd3fc;
+}
+
+.progress-track {
+  background-color: var(--md-surface-container-highest);
 }
 
 /* ألوان تمييز الفئات الست */
@@ -64,43 +186,64 @@ body {
 .cat-dept_req  { border-right: 4px solid #10b981; }
 .cat-dept_elec { border-right: 4px solid #f59e0b; }
 
+.cat-bar-uni_req   { background-color: #6366f1; }
+.cat-bar-uni_elec  { background-color: #a855f7; }
+.cat-bar-col_req   { background-color: #0ea5e9; }
+.cat-bar-col_elec  { background-color: #14b8a6; }
+.cat-bar-dept_req  { background-color: #10b981; }
+.cat-bar-dept_elec { background-color: #f59e0b; }
+
 /* تأثيرات التفاعل وسلسلة المتطلبات */
 .course-chip {
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1),
+              box-shadow 0.16s cubic-bezier(0.2, 0, 0, 1),
+              border-color 0.16s cubic-bezier(0.2, 0, 0, 1),
+              background-color 0.16s cubic-bezier(0.2, 0, 0, 1),
+              opacity 0.16s ease;
+}
+
+.course-chip:hover {
+  background-color: var(--md-surface-container-high);
+}
+
+.course-chip.is-locked {
+  opacity: 0.78;
 }
 
 .course-chip.highlight-self {
-  box-shadow: 0 0 0 2px #10b981;
+  box-shadow: 0 0 0 2px var(--md-primary);
   transform: translateY(-1px);
 }
 
 .course-chip.highlight-prereq {
   box-shadow: 0 0 0 2px #3b82f6;
-  background-color: rgba(59, 130, 246, 0.12) !important;
+  background-color: color-mix(in srgb, #3b82f6 14%, var(--md-surface-container-low)) !important;
 }
 
 .course-chip.highlight-unlock {
-  box-shadow: 0 0 0 2px #10b981;
-  background-color: rgba(16, 185, 129, 0.12) !important;
+  box-shadow: 0 0 0 2px var(--md-primary);
+  background-color: color-mix(in srgb, var(--md-primary) 14%, var(--md-surface-container-low)) !important;
 }
 
 .course-chip.highlight-dim {
-  opacity: 0.45;
+  opacity: 0.42;
 }
 
 .course-chip.has-error {
-  box-shadow: 0 0 0 2px #ef4444;
-  background-color: rgba(239, 68, 68, 0.12) !important;
+  box-shadow: 0 0 0 2px var(--md-error);
+  background-color: var(--md-error-container) !important;
+  color: var(--md-on-error-container);
 }
 
 /* مؤشرات السحب والإفلات والفصل النشط */
 .drop-active {
-  border-color: #10b981 !important;
-  background-color: rgba(16, 185, 129, 0.08) !important;
+  border-color: var(--md-primary) !important;
+  background-color: color-mix(in srgb, var(--md-primary-container) 28%, var(--md-surface-container-low)) !important;
 }
 
 .semester-active {
-  box-shadow: 0 0 0 2px #10b981;
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-primary) 55%, transparent);
 }
 
 /* شريط التمرير */
@@ -114,12 +257,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(156, 163, 175, 0.4);
+  background: color-mix(in srgb, var(--md-outline) 45%, transparent);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(156, 163, 175, 0.65);
+  background: color-mix(in srgb, var(--md-outline) 70%, transparent);
 }
 
 /* إعدادات الطباعة وتصدير PDF */
@@ -150,7 +293,9 @@ body {
   }
 
   .surface-card,
-  .surface-elevated {
+  .surface-elevated,
+  .term-card,
+  .cat-card {
     background: #ffffff !important;
     border: 1px solid #d1d5db !important;
     box-shadow: none !important;
