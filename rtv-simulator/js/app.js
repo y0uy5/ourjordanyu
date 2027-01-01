@@ -15,7 +15,7 @@
     UNI_ELEC_MAX_PER_BUNDLE = 2,
   } = window.RTV_DATA;
 
-  const DEFAULT_SUMMER_ENABLED = { 1: false, 2: false, 3: true, 4: false, 5: false };
+  const DEFAULT_SUMMER_ENABLED = { 1: true, 2: true, 3: true, 4: false, 5: false };
   const FIXED_CAPPED_CATEGORIES = ["col_elec", "dept_elec"];
   const LEGACY_UNI_ELEC_CODES = new Set(["UNI-E1", "UNI-E2", "UNI-E3", "UNI-E4"]);
 
@@ -689,7 +689,7 @@
     scrubLegacyCodes();
     state.activeTermId = "Y1S1";
     state.startTermId = "Y1S1";
-    state.targetGradTermId = "Y4S2";
+    state.targetGradTermId = "Y4S1";
     saveState();
     renderAll();
     showToast("تمت تعبئة الخطة الاسترشادية الكاملة (132 ساعة) بنجاح!", "success");
