@@ -9,9 +9,9 @@
   <!-- الخط الرسمي: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS + إعداداته الأساسية -->
+  <!-- Tailwind CSS + إعداداته الأساسية المتوافقة مع ألوان M3 -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -21,12 +21,12 @@
           fontFamily: { cairo: ['Cairo', 'sans-serif'] },
           colors: {
             yu: {
-              bg: '#18191a',
-              card: '#242526',
-              elevated: '#303133',
-              border: '#3a3b3c',
-              text: '#e4e6eb',
-              muted: '#b0b3b8',
+              bg: '#0f1512',
+              card: '#1b211e',
+              elevated: '#252b28',
+              border: '#3c4540',
+              text: '#dfe4e0',
+              muted: '#bfc9c2',
             }
           }
         }
@@ -34,17 +34,22 @@
     };
   </script>
 
-  <!-- ملف التنسيق المنفصل -->
+  <!-- ملف التنسيق المنفصل (Material Design 3) -->
   <link rel="stylesheet" href="./rtv-simulator/css/styles.css" />
 </head>
 <body class="min-h-screen antialiased">
 
-  <!-- ==================== الشريط العلوي ==================== -->
-  <header class="surface-card sticky top-0 z-30 border-x-0 border-t-0 shadow-sm no-print">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- الشعار والعنوان -->
+  <!-- ==================== الشريط العلوي (M3 Top App Bar) ==================== -->
+  <header class="m3-appbar sticky top-0 z-30 no-print">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- الشعار والهوية -->
       <div class="flex items-center gap-3 min-w-0">
-        <a href="./index.html" title="العودة للموقع الرئيسي" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 flex items-center justify-center text-white shadow-md shrink-0 overflow-hidden p-1">
+        <a
+          href="./index.html"
+          title="العودة للموقع الرئيسي"
+          class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden p-1.5 shadow-sm transition hover:opacity-90"
+          style="background-color: var(--md-primary); color: var(--md-on-primary);"
+        >
           <img
             src="./whitelogo.png"
             alt="كتلة أردننا"
@@ -59,22 +64,23 @@
             <line x1="15" y1="16" x2="18" y2="16"></line>
           </svg>
         </a>
+
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-extrabold leading-tight truncate">
-            محاكي الخطة الدراسية – قسم الإذاعة والتلفزيون
-          </h1>
-          <p class="text-xs text-muted flex flex-wrap items-center gap-2 mt-0.5">
-            <span>جامعة اليرموك • كلية الإعلام</span>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="m3-title truncate">
+              محاكي الخطة الدراسية – قسم الإذاعة والتلفزيون
+            </h1>
+            <span class="badge-amber inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold">
               المسار المنفرد (132 ساعة) — مرجع أوّلي؛ يُرجع دائماً إلى SIS
             </span>
-          </p>
+          </div>
+          <p class="text-xs text-muted mt-0.5 truncate">جامعة اليرموك • كلية الإعلام</p>
         </div>
       </div>
 
-      <!-- الأزرار الرئيسية -->
+      <!-- أزرار الإجراءات الأساسية -->
       <div class="flex items-center gap-2 flex-wrap">
-        <a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold surface-elevated hover:border-emerald-500 transition">
+        <a href="./index.html" class="m3-btn-outlined inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm">
           <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M19 12H5" />
             <polyline points="12 19 19 12 12 5" />
@@ -82,23 +88,29 @@
           <span class="hidden sm:inline">الموقع الرئيسي</span>
         </a>
 
-        <button id="btnOpenPrior" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+        <button id="btnOpenPrior" type="button" class="m3-btn-filled inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9 11l3 3L22 4" />
             <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
           </svg>
           <span>المواد المنجزة</span>
-          <span id="priorBadgeCount" class="px-1.5 py-0.5 rounded-md bg-white/20 text-[11px] code-badge">0</span>
+          <span id="priorBadgeCount" class="px-2 py-0.5 rounded-full bg-white/20 dark:bg-black/20 text-[11px] font-extrabold code-badge">0</span>
         </button>
 
-        <button id="btnLoadPreset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold surface-elevated hover:border-emerald-500 transition">
-          <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <button id="btnLoadPreset" type="button" class="m3-btn-tonal inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
           <span>الخطة الاسترشادية</span>
         </button>
 
-        <button id="btnThemeToggle" type="button" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل الوضع الليلي أو النهاري" class="p-2 rounded-xl surface-elevated hover:border-emerald-500 transition">
+        <button
+          id="btnThemeToggle"
+          type="button"
+          title="تبديل الوضع الليلي / النهاري"
+          aria-label="تبديل الوضع الليلي أو النهاري"
+          class="m3-btn-outlined w-10 h-10 inline-flex items-center justify-center shrink-0"
+        >
           <svg id="iconSun" class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="5" />
             <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
@@ -112,126 +124,152 @@
   </header>
 
   <!-- ترويسة الطباعة (تظهر فقط عند الطباعة / PDF) -->
-  <div class="print-only mb-4 border-b-2 border-emerald-600 pb-2">
+  <div class="print-only mb-4 border-b-2 border-emerald-700 pb-2">
     <h1 class="text-xl font-extrabold">محاكي الخطة الدراسية – قسم الإذاعة والتلفزيون (جامعة اليرموك)</h1>
     <p class="text-xs text-gray-600">المسار المنفرد (132 ساعة معتمدة) — مرجع التخطيط الأوّلي؛ يُرجع دائماً إلى SIS للتثبّت النهائي.</p>
     <p id="printSummaryLine" class="text-xs font-bold mt-1"></p>
   </div>
 
   <!-- ==================== المحتوى الرئيسي ==================== -->
-  <main class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 space-y-4 print-full">
+  <main class="max-w-[1480px] mx-auto px-4 sm:px-6 py-5 space-y-5 print-full">
 
-    <!-- لوحة الملخص والتقدم -->
-    <section class="surface-card rounded-2xl p-4 shadow-sm space-y-3 no-print">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <!-- شريط التقدم -->
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="text-sm font-bold">التقدم الإجمالي نحو التخرج</span>
-            <span class="text-sm font-extrabold code-badge">
-              <span id="totalHoursText" class="text-emerald-500">0</span>
-              <span class="text-muted"> / 132 ساعة</span>
-              <span id="totalSplitText" class="text-xs font-normal text-muted mr-2"></span>
-            </span>
+    <!-- لوحة الملخص والتقدم العريضة (M3 Hero Card) -->
+    <section class="m3-hero-card space-y-5 no-print">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+        <!-- عمود التقدم الإجمالي -->
+        <div class="xl:col-span-7 flex flex-col justify-between gap-4 min-w-0">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 class="m3-section-title">التقدم الإجمالي نحو التخرج</h2>
+              <p class="text-xs text-muted mt-0.5">متابعة الساعات المنجزة مسبقاً والمخططة عبر الفصول الدراسية</p>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-2xl sm:text-3xl font-extrabold code-badge leading-none">
+                <span id="totalHoursText" class="text-brand">0</span>
+                <span class="text-base font-bold text-muted">/ 132</span>
+              </span>
+              <span class="text-xs font-semibold text-muted">ساعة</span>
+            </div>
           </div>
-          <div class="w-full h-3.5 rounded-full bg-gray-200 dark:bg-[#303133] overflow-hidden flex">
-            <div id="barCompleted" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%" title="ساعات منجزة مسبقاً"></div>
-            <div id="barPlanned" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%" title="ساعات مخططة في الفصول"></div>
+
+          <div class="space-y-2.5">
+            <div class="w-full h-4 progress-track flex overflow-hidden">
+              <div
+                id="barCompleted"
+                class="h-full bg-[#006c4c] dark:bg-[#6ddbae] transition-all duration-300"
+                style="width: 0%"
+                title="ساعات منجزة مسبقاً"
+              ></div>
+              <div
+                id="barPlanned"
+                class="h-full bg-[#3ea882] dark:bg-[#2c7a5f] transition-all duration-300"
+                style="width: 0%"
+                title="ساعات مخططة في الفصول"
+              ></div>
+            </div>
+
+            <div id="totalSplitText" class="flex flex-wrap items-center gap-2 text-xs text-muted"></div>
           </div>
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-[11px] text-muted">
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600"></span> منجزة مسبقاً</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span> مخططة بالفصول</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500"></span> أونلاين</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span> صيفي / تدريب</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-500"></span> مخالفة / مقفل</span>
+
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-muted pt-1">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#006c4c] dark:bg-[#6ddbae]"></span> منجزة مسبقاً</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#3ea882] dark:bg-[#2c7a5f]"></span> مخططة بالفصول</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> أونلاين</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> صيفي / تدريب</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> مخالفة / مقفل</span>
           </div>
         </div>
 
-        <!-- حاسبة موعد التخرج -->
-        <div class="surface-elevated rounded-xl p-3 lg:w-[430px] shrink-0 space-y-2">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div class="flex items-center gap-2 justify-between">
-              <label for="startTermSelect" class="text-xs text-muted shrink-0">البداية:</label>
-              <select id="startTermSelect" class="flex-1 min-w-0 text-xs font-semibold rounded-lg px-2 py-1 surface-card outline-none focus:ring-2 focus:ring-emerald-500"></select>
+        <!-- عمود حاسبة موعد التخرج -->
+        <div class="xl:col-span-5 rounded-[20px] p-4 border divider-line bg-[var(--md-surface-container-low)] flex flex-col justify-between gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1.5 min-w-0">
+              <label for="startTermSelect" class="text-xs font-bold text-muted">فصل البداية</label>
+              <select id="startTermSelect" class="w-full text-xs font-semibold px-3 py-2"></select>
             </div>
-            <div class="flex items-center gap-2 justify-between">
-              <label for="targetGradSelect" class="text-xs font-bold shrink-0">التخرج:</label>
-              <select id="targetGradSelect" class="flex-1 min-w-0 text-xs font-semibold rounded-lg px-2 py-1 surface-card outline-none focus:ring-2 focus:ring-emerald-500"></select>
+            <div class="flex flex-col gap-1.5 min-w-0">
+              <label for="targetGradSelect" class="text-xs font-bold text-muted">التخرج المستهدف</label>
+              <select id="targetGradSelect" class="w-full text-xs font-semibold px-3 py-2"></select>
             </div>
           </div>
-          <p id="targetGradOutput" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 leading-relaxed"></p>
+
+          <div class="rounded-2xl px-3.5 py-2.5 border divider-line bg-[var(--md-surface-container)]">
+            <p id="targetGradOutput" class="text-xs font-semibold text-brand leading-relaxed"></p>
+          </div>
         </div>
       </div>
 
-      <!-- بطاقات الفئات الست -->
-      <div id="categoryPills" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
+      <!-- بطاقات الفئات الست (Wide KPI Cards) -->
+      <div id="categoryPills" class="m3-kpi-grid"></div>
 
-      <!-- صف الأدوات السريعة -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t divider-line">
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btnOpenSettings" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold surface-elevated hover:border-emerald-500 transition">
+      <!-- صف الأدوات الثانوية -->
+      <div class="m3-toolbar">
+        <div class="m3-toolbar-group">
+          <button id="btnOpenSettings" type="button" class="m3-btn-outlined inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
             <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
             </svg>
-            سقف الساعات
+            <span>سقف الساعات</span>
           </button>
 
-          <button id="btnOpenOnline" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold surface-elevated hover:border-blue-500 transition">
-            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <button id="btnOpenOnline" type="button" class="m3-btn-outlined inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
+            <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <rect x="2" y="3" width="20" height="14" rx="2" />
               <line x1="8" y1="21" x2="16" y2="21" />
               <line x1="12" y1="17" x2="12" y2="21" />
             </svg>
-            مراجعة الأونلاين
+            <span>مراجعة الأونلاين</span>
           </button>
 
-          <button id="btnCopyPlan" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold surface-elevated hover:border-emerald-500 transition">
+          <button id="btnCopyPlan" type="button" class="m3-btn-outlined inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
             <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <rect x="9" y="9" width="13" height="13" rx="2" />
               <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
             </svg>
-            نسخ الملخص
+            <span>نسخ الملخص</span>
           </button>
 
-          <button id="btnPrint" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold surface-elevated hover:border-emerald-500 transition">
+          <button id="btnPrint" type="button" class="m3-btn-outlined inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
             <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <polyline points="6 9 6 2 18 2 18 9" />
               <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" />
               <rect x="6" y="14" width="12" height="8" />
             </svg>
-            طباعة / PDF
+            <span>طباعة / PDF</span>
           </button>
         </div>
 
-        <button id="btnClearPlan" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-red-500 hover:bg-red-500/10 border border-red-500/30 transition">
+        <button id="btnClearPlan" type="button" class="badge-danger inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition hover:brightness-95">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <polyline points="3 6 5 6 21 6" />
             <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4a1 1 0 011-1h2a1 1 0 011 1v2" />
           </svg>
-          تفريغ الفصول
+          <span>تفريغ الفصول</span>
         </button>
       </div>
     </section>
 
     <!-- تنبيهات التعارض -->
-    <div id="errorBanner" class="hidden rounded-2xl p-3.5 border border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400 no-print" role="alert">
-      <div class="flex items-start gap-2">
-        <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-          <line x1="12" y1="9" x2="12" y2="13" />
-          <line x1="12" y1="17" x2="12.01" y2="17" />
-        </svg>
+    <div id="errorBanner" class="hidden badge-danger rounded-[20px] p-4 border border-[var(--md-error)]/40 no-print" role="alert">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-black/10 dark:bg-black/20 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </div>
         <div class="flex-1 min-w-0">
-          <p class="text-sm font-bold">تنبيهات تعارض في الخطة الحالية (<span id="errorCount">0</span>):</p>
-          <ul id="errorList" class="mt-1 space-y-1 text-xs"></ul>
+          <p class="text-sm font-extrabold">تنبيهات تعارض في الخطة الحالية (<span id="errorCount">0</span>):</p>
+          <ul id="errorList" class="mt-1.5 space-y-1 text-xs opacity-95"></ul>
         </div>
       </div>
     </div>
 
     <!-- رسالة اكتمال الخطة -->
-    <div id="celebrationBanner" class="hidden rounded-2xl p-4 border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 no-print">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+    <div id="celebrationBanner" class="hidden badge-brand rounded-[20px] p-4 border border-[var(--md-primary)]/40 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <span class="text-2xl" aria-hidden="true">🎓</span>
           <div>
@@ -239,37 +277,42 @@
             <p class="text-xs opacity-90">يمكنك نسخ ملخص الخطة أو طباعتها كملف PDF للاحتفاظ بها وقت التسجيل.</p>
           </div>
         </div>
-        <button id="btnCelebratePrint" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">طباعة الخطة</button>
+        <button id="btnCelebratePrint" type="button" class="m3-btn-filled px-4 py-2 text-xs">طباعة الخطة</button>
       </div>
     </div>
 
-    <!-- مساحة العمل: القائمة الجانبية + خط الزمن (على الجوال تظهر الفصول أولاً) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <!-- مساحة العمل: القائمة الجانبية + لوحة الفصول -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
       <!-- القائمة الجانبية: المساقات المتبقية -->
-      <aside class="order-2 lg:order-1 lg:col-span-4 xl:col-span-3 surface-card rounded-2xl p-3.5 lg:sticky lg:top-[84px] lg:max-h-[calc(100vh-100px)] flex flex-col gap-3 no-print">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-extrabold">المساقات المتبقية</h2>
-            <p class="text-[11px] text-muted">
-              الفصل النشط: <span id="activeTermLabel" class="font-bold text-emerald-500">—</span>
+      <aside class="order-2 lg:order-1 lg:col-span-4 xl:col-span-3 surface-card rounded-[24px] p-4 lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-104px)] flex flex-col gap-3.5 no-print">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b divider-line">
+          <div class="min-w-0">
+            <h2 class="m3-section-title">المساقات المتبقية</h2>
+            <p class="text-[11px] text-muted truncate mt-0.5">
+              الفصل النشط: <span id="activeTermLabel" class="font-bold text-brand">—</span>
             </p>
           </div>
-          <span id="remainingCountBadge" class="px-2 py-0.5 rounded-full text-xs font-bold surface-elevated code-badge">0</span>
+          <span id="remainingCountBadge" class="badge-brand px-2.5 py-0.5 rounded-full text-xs font-extrabold code-badge shrink-0">0</span>
         </div>
 
         <!-- البحث -->
         <div class="relative">
-          <input id="sidebarSearch" type="text" placeholder="ابحث برمز أو اسم المادة..." class="w-full text-xs rounded-xl pl-3 pr-9 py-2 surface-elevated outline-none focus:ring-2 focus:ring-emerald-500" />
-          <svg class="w-4 h-4 text-muted absolute right-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <input
+            id="sidebarSearch"
+            type="text"
+            placeholder="ابحث برمز أو اسم المادة..."
+            class="w-full text-xs pl-3 pr-9 py-2.5"
+          />
+          <svg class="w-4 h-4 text-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
         </div>
 
         <!-- الفلاتر -->
-        <div class="space-y-2">
-          <select id="sidebarCatFilter" class="w-full text-xs font-semibold rounded-xl px-2.5 py-2 surface-elevated outline-none focus:ring-2 focus:ring-emerald-500">
+        <div class="space-y-2.5">
+          <select id="sidebarCatFilter" class="w-full text-xs font-semibold px-3 py-2">
             <option value="all">جميع الفئات</option>
             <option value="uni_req">متطلبات الجامعة الإجبارية</option>
             <option value="uni_elec">متطلبات الجامعة الاختيارية</option>
@@ -278,32 +321,33 @@
             <option value="dept_req">متطلبات القسم الإجبارية</option>
             <option value="dept_elec">متطلبات القسم الاختيارية</option>
           </select>
-          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer select-none">
-            <input id="sidebarEligibleOnly" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4" />
+
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer select-none px-1">
+            <input id="sidebarEligibleOnly" type="checkbox" class="w-4 h-4 rounded accent-[var(--md-primary)]" />
             <span>المتاحة فقط للفصل المحدد</span>
           </label>
         </div>
 
-        <p class="text-[11px] text-muted leading-snug px-2.5 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20">
+        <p class="text-[11px] leading-relaxed px-3 py-2 rounded-2xl bg-[var(--md-surface-container-low)] border divider-line text-muted">
           خانات الجامعة عامة بانتظار إضافة رموز الجامعة من SIS، ويشمل مجموعها مساقات الساعة الواحدة إن وجدت.
         </p>
 
         <!-- قائمة المواد -->
-        <div id="sidebarCourseList" class="flex-1 overflow-y-auto space-y-2 pr-1 max-h-[55vh] lg:max-h-none"></div>
+        <div id="sidebarCourseList" class="flex-1 overflow-y-auto space-y-2 pl-1 max-h-[55vh] lg:max-h-none"></div>
       </aside>
 
       <!-- اللوحة الرئيسية: الفصول الدراسية -->
-      <section class="order-1 lg:order-2 lg:col-span-8 xl:col-span-9 space-y-4 print-full">
-        <div id="yearsContainer" class="space-y-5"></div>
+      <section class="order-1 lg:order-2 lg:col-span-8 xl:col-span-9 space-y-5 print-full min-w-0">
+        <div id="yearsContainer" class="space-y-6"></div>
 
         <!-- زر إضافة سنة خامسة -->
-        <div id="addYear5Wrap" class="flex justify-center no-print">
-          <button id="btnAddYear5" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold surface-card hover:border-emerald-500 transition shadow-sm">
-            <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+        <div id="addYear5Wrap" class="flex justify-center pt-1 no-print">
+          <button id="btnAddYear5" type="button" class="m3-btn-tonal inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            إضافة سنة خامسة (فصل أول + فصل ثاني)
+            <span>إضافة سنة خامسة (فصل أول + فصل ثاني)</span>
           </button>
         </div>
       </section>
@@ -311,25 +355,25 @@
     </div>
   </main>
 
-  <!-- ==================== النوافذ المنبثقة ==================== -->
+  <!-- ==================== النوافذ المنبثقة (M3 Dialogs) ==================== -->
 
   <!-- 1. المواد المنجزة مسبقاً -->
-  <div id="modalPrior" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 no-print" role="dialog" aria-modal="true" aria-labelledby="modalPriorTitle">
-    <div class="surface-card rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-3.5 border-b divider-line flex items-center justify-between gap-2">
+  <div id="modalPrior" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="modalPriorTitle">
+    <div class="w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b divider-line flex items-center justify-between gap-3">
         <div>
           <h3 id="modalPriorTitle" class="text-base font-extrabold">المواد المنجزة مسبقاً</h3>
-          <p class="text-xs text-muted">حدّد المواد التي أنهيتها لتُخصم من الخطة وتفتح متطلباتها تلقائياً.</p>
+          <p class="text-xs text-muted mt-0.5">حدّد المواد التي أنهيتها لتُخصم من الخطة وتفتح متطلباتها تلقائياً.</p>
         </div>
-        <button type="button" data-close="modalPrior" aria-label="إغلاق" class="p-1.5 rounded-lg hover:bg-gray-500/20 text-muted">
+        <button type="button" data-close="modalPrior" aria-label="إغلاق" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 text-muted transition shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
         </button>
       </div>
 
-      <div class="px-5 py-3 border-b divider-line flex flex-wrap items-center justify-between gap-2 surface-elevated">
+      <div class="px-5 py-3 border-b divider-line bg-[var(--md-surface-container-low)] flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2 flex-wrap flex-1 min-w-[200px]">
-          <input id="priorSearch" type="text" placeholder="بحث..." class="text-xs rounded-lg px-3 py-1.5 surface-card outline-none focus:ring-2 focus:ring-emerald-500 w-44" />
-          <select id="priorCatFilter" class="text-xs rounded-lg px-2 py-1.5 surface-card outline-none focus:ring-2 focus:ring-emerald-500">
+          <input id="priorSearch" type="text" placeholder="بحث..." class="text-xs px-3 py-2 flex-1 sm:flex-none sm:w-52 min-w-[140px]" />
+          <select id="priorCatFilter" class="text-xs font-semibold px-3 py-2">
             <option value="all">كل الفئات</option>
             <option value="uni_req">جامعة إجباري</option>
             <option value="uni_elec">جامعة اختياري</option>
@@ -339,129 +383,129 @@
             <option value="dept_elec">قسم اختياري</option>
           </select>
         </div>
-        <div class="flex items-center gap-2 text-xs font-bold">
-          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 code-badge">
+        <div class="flex items-center gap-2 text-xs font-bold flex-wrap">
+          <span class="badge-brand px-3 py-1 rounded-full code-badge">
             المنجز: <span id="priorModalHours">0</span> ساعة
           </span>
-          <span id="prior80Badge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400">
+          <span id="prior80Badge" class="badge-amber px-3 py-1 rounded-full">
             أقل من 80 ساعة للتدريب
           </span>
         </div>
       </div>
 
-      <div id="priorCourseList" class="p-4 overflow-y-auto flex-1 space-y-4"></div>
+      <div id="priorCourseList" class="p-5 overflow-y-auto flex-1 space-y-4"></div>
 
-      <div class="px-5 py-3 border-t divider-line flex items-center justify-between gap-2">
-        <button id="btnClearPrior" type="button" class="text-xs font-bold text-red-500 hover:underline">إلغاء تحديد الكل</button>
-        <button type="button" data-close="modalPrior" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">تم، حفظ والمتابعة</button>
+      <div class="px-5 py-3.5 border-t divider-line flex items-center justify-between gap-2">
+        <button id="btnClearPrior" type="button" class="text-xs font-bold text-red-500 hover:underline px-2 py-1">إلغاء تحديد الكل</button>
+        <button type="button" data-close="modalPrior" class="m3-btn-filled px-5 py-2 text-xs">تم، حفظ والمتابعة</button>
       </div>
     </div>
   </div>
 
   <!-- 2. إعدادات وسقف الساعات -->
-  <div id="modalSettings" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 no-print" role="dialog" aria-modal="true" aria-labelledby="modalSettingsTitle">
-    <div class="surface-card rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-      <div class="px-5 py-3.5 border-b divider-line flex items-center justify-between">
+  <div id="modalSettings" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="modalSettingsTitle">
+    <div class="w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b divider-line flex items-center justify-between">
         <h3 id="modalSettingsTitle" class="text-base font-extrabold">إعدادات وسقف الساعات</h3>
-        <button type="button" data-close="modalSettings" aria-label="إغلاق" class="p-1.5 rounded-lg hover:bg-gray-500/20 text-muted">
+        <button type="button" data-close="modalSettings" aria-label="إغلاق" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 text-muted transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
         </button>
       </div>
-      <div class="p-5 space-y-4 text-sm">
-        <div>
-          <label for="inputRegularCap" class="flex items-center justify-between font-bold mb-1">
+      <div class="p-5 space-y-5 text-sm">
+        <div class="space-y-2">
+          <label for="inputRegularCap" class="flex items-center justify-between font-bold text-xs sm:text-sm">
             <span>سقف ساعات الفصل العادي (الأول/الثاني)</span>
-            <span id="valRegularCap" class="text-emerald-500 code-badge">18</span>
+            <span id="valRegularCap" class="badge-brand px-2.5 py-0.5 rounded-full text-xs code-badge">18</span>
           </label>
-          <input id="inputRegularCap" type="range" min="12" max="21" step="1" class="w-full accent-emerald-600" />
+          <input id="inputRegularCap" type="range" min="12" max="21" step="1" class="w-full accent-[var(--md-primary)]" />
           <div class="flex justify-between text-[11px] text-muted code-badge"><span>12</span><span>15</span><span>18</span><span>21</span></div>
         </div>
-        <div>
-          <label for="inputSummerCap" class="flex items-center justify-between font-bold mb-1">
+        <div class="space-y-2">
+          <label for="inputSummerCap" class="flex items-center justify-between font-bold text-xs sm:text-sm">
             <span>سقف ساعات الفصل الصيفي</span>
-            <span id="valSummerCap" class="text-amber-500 code-badge">9</span>
+            <span id="valSummerCap" class="badge-amber px-2.5 py-0.5 rounded-full text-xs code-badge">9</span>
           </label>
-          <input id="inputSummerCap" type="range" min="6" max="12" step="1" class="w-full accent-amber-500" />
+          <input id="inputSummerCap" type="range" min="6" max="12" step="1" class="w-full accent-[var(--md-tertiary)]" />
           <div class="flex justify-between text-[11px] text-muted code-badge"><span>6</span><span>9</span><span>12</span></div>
         </div>
-        <label class="flex items-start gap-2.5 p-3 rounded-xl surface-elevated cursor-pointer">
-          <input id="inputStrictCap" type="checkbox" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4" />
+        <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-[var(--md-surface-container-low)] border divider-line cursor-pointer">
+          <input id="inputStrictCap" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-[var(--md-primary)]" />
           <div>
             <p class="font-bold text-xs">منع تجاوز سقف الساعات</p>
-            <p class="text-[11px] text-muted">عطّل هذا الخيار إذا أردت محاكاة فصل تخرج أو عبء دراسي إضافي.</p>
+            <p class="text-[11px] text-muted mt-0.5">عطّل هذا الخيار إذا أردت محاكاة فصل تخرج أو عبء دراسي إضافي.</p>
           </div>
         </label>
       </div>
-      <div class="px-5 py-3 border-t divider-line flex justify-end">
-        <button type="button" data-close="modalSettings" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">حفظ الإعدادات</button>
+      <div class="px-5 py-3.5 border-t divider-line flex justify-end">
+        <button type="button" data-close="modalSettings" class="m3-btn-filled px-5 py-2 text-xs">حفظ الإعدادات</button>
       </div>
     </div>
   </div>
 
   <!-- 3. مراجعة المواد وحالة الأونلاين -->
-  <div id="modalOnline" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 no-print" role="dialog" aria-modal="true" aria-labelledby="modalOnlineTitle">
-    <div class="surface-card rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-3.5 border-b divider-line flex items-center justify-between gap-2">
+  <div id="modalOnline" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="modalOnlineTitle">
+    <div class="w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b divider-line flex items-center justify-between gap-3">
         <div>
           <h3 id="modalOnlineTitle" class="text-base font-extrabold">مراجعة المواد وحالة الأونلاين</h3>
-          <p class="text-xs text-muted">الوضع الافتراضي يحدد <span class="code-badge font-bold">RTV 242</span> و<span class="code-badge font-bold">RTV 321</span> و<span class="code-badge font-bold">RTV 421</span> كأونلاين. يمكنك تعديل أي مادة هنا.</p>
+          <p class="text-xs text-muted mt-0.5">الوضع الافتراضي يحدد <span class="code-badge font-bold">RTV 242</span> و<span class="code-badge font-bold">RTV 321</span> و<span class="code-badge font-bold">RTV 421</span> كأونلاين. يمكنك تعديل أي مادة هنا.</p>
         </div>
-        <button type="button" data-close="modalOnline" aria-label="إغلاق" class="p-1.5 rounded-lg hover:bg-gray-500/20 text-muted">
+        <button type="button" data-close="modalOnline" aria-label="إغلاق" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 text-muted transition shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
         </button>
       </div>
-      <div class="px-5 py-2.5 border-b divider-line surface-elevated flex flex-wrap items-center justify-between gap-2">
-        <input id="onlineSearch" type="text" placeholder="ابحث عن مادة لتعديل حالتها..." class="text-xs rounded-lg px-3 py-1.5 surface-card outline-none focus:ring-2 focus:ring-blue-500 w-60" />
-        <button id="btnResetOnline" type="button" class="text-xs font-bold text-amber-500 hover:underline">استعادة الافتراضي</button>
+      <div class="px-5 py-3 border-b divider-line bg-[var(--md-surface-container-low)] flex flex-wrap items-center justify-between gap-2.5">
+        <input id="onlineSearch" type="text" placeholder="ابحث عن مادة لتعديل حالتها..." class="text-xs px-3 py-2 w-full sm:w-64" />
+        <button id="btnResetOnline" type="button" class="badge-amber px-3.5 py-1.5 rounded-full text-xs font-bold transition hover:brightness-95">استعادة الافتراضي</button>
       </div>
-      <div class="overflow-y-auto flex-1 p-3">
+      <div class="overflow-y-auto overflow-x-auto flex-1 p-4">
         <table class="w-full text-xs">
           <thead>
             <tr class="text-right text-muted border-b divider-line">
-              <th class="py-2 px-2">الرمز</th>
-              <th class="py-2 px-2">اسم المساق</th>
-              <th class="py-2 px-2 text-center">ساعات</th>
-              <th class="py-2 px-2">المتطلب السابق</th>
-              <th class="py-2 px-2 text-center">أونلاين؟</th>
+              <th class="py-2.5 px-2">الرمز</th>
+              <th class="py-2.5 px-2">اسم المساق</th>
+              <th class="py-2.5 px-2 text-center">ساعات</th>
+              <th class="py-2.5 px-2">المتطلب السابق</th>
+              <th class="py-2.5 px-2 text-center">أونلاين؟</th>
             </tr>
           </thead>
           <tbody id="onlineTableBody"></tbody>
         </table>
       </div>
-      <div class="px-5 py-3 border-t divider-line flex justify-end">
-        <button type="button" data-close="modalOnline" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">إغلاق</button>
+      <div class="px-5 py-3.5 border-t divider-line flex justify-end">
+        <button type="button" data-close="modalOnline" class="m3-btn-filled px-5 py-2 text-xs">إغلاق</button>
       </div>
     </div>
   </div>
 
-  <!-- 4. اختيار مساق سريع (ممتاز للجوال) -->
-  <div id="modalPicker" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm sm:p-3 no-print" role="dialog" aria-modal="true" aria-labelledby="modalPickerTitle">
-    <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 border-b divider-line flex items-center justify-between">
+  <!-- 4. اختيار مساق سريع -->
+  <div id="modalPicker" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="modalPickerTitle">
+    <div class="w-full max-w-lg max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b divider-line flex items-center justify-between gap-2">
         <div>
-          <h3 id="modalPickerTitle" class="text-sm font-extrabold">إضافة مساق إلى: <span id="pickerTermName" class="text-emerald-500"></span></h3>
-          <p id="pickerTermMeta" class="text-[11px] text-muted"></p>
+          <h3 id="modalPickerTitle" class="text-sm font-extrabold">إضافة مساق إلى: <span id="pickerTermName" class="text-brand"></span></h3>
+          <p id="pickerTermMeta" class="text-[11px] text-muted mt-0.5"></p>
         </div>
-        <button type="button" data-close="modalPicker" aria-label="إغلاق" class="p-1.5 rounded-lg hover:bg-gray-500/20 text-muted">
+        <button type="button" data-close="modalPicker" aria-label="إغلاق" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 text-muted transition shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
         </button>
       </div>
-      <div class="p-3 border-b divider-line surface-elevated space-y-2">
-        <input id="pickerSearch" type="text" placeholder="ابحث برمز أو اسم المادة..." class="w-full text-xs rounded-xl px-3 py-2 surface-card outline-none focus:ring-2 focus:ring-emerald-500" />
-        <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-          <input id="pickerEligibleOnly" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4" />
+      <div class="p-4 border-b divider-line bg-[var(--md-surface-container-low)] space-y-2.5">
+        <input id="pickerSearch" type="text" placeholder="ابحث برمز أو اسم المادة..." class="w-full text-xs px-3 py-2" />
+        <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer px-1">
+          <input id="pickerEligibleOnly" type="checkbox" class="w-4 h-4 rounded accent-[var(--md-primary)]" />
           <span>عرض المواد المتاحة فقط لهذا الفصل</span>
         </label>
       </div>
-      <div id="pickerCourseList" class="p-3 overflow-y-auto flex-1 space-y-2"></div>
+      <div id="pickerCourseList" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
     </div>
   </div>
 
   <!-- 5. تأكيد تفريغ الخطة -->
-  <div id="modalConfirmClear" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 no-print" role="dialog" aria-modal="true" aria-labelledby="modalClearTitle">
-    <div class="surface-card rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4">
+  <div id="modalConfirmClear" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="modalClearTitle">
+    <div class="w-full max-w-sm shadow-2xl p-6 space-y-5">
       <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-xl bg-red-500/15 text-red-500 flex items-center justify-center shrink-0">
+        <div class="w-11 h-11 rounded-2xl badge-danger flex items-center justify-center shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
             <line x1="12" y1="9" x2="12" y2="13" />
@@ -470,12 +514,12 @@
         </div>
         <div>
           <h3 id="modalClearTitle" class="text-sm font-extrabold">تفريغ جميع الفصول؟</h3>
-          <p class="text-xs text-muted mt-1">سيتم إزالة جميع المواد المخططة في الفصول (ولن يتم حذف المواد المنجزة مسبقاً).</p>
+          <p class="text-xs text-muted mt-1 leading-relaxed">سيتم إزالة جميع المواد المخططة في الفصول (ولن يتم حذف المواد المنجزة مسبقاً).</p>
         </div>
       </div>
       <div class="flex items-center justify-end gap-2">
-        <button type="button" data-close="modalConfirmClear" class="px-3.5 py-2 rounded-xl text-xs font-bold surface-elevated">إلغاء</button>
-        <button id="btnDoClearPlan" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white">نعم، تفريغ الخطة</button>
+        <button type="button" data-close="modalConfirmClear" class="m3-btn-outlined px-4 py-2 text-xs">إلغاء</button>
+        <button id="btnDoClearPlan" type="button" class="px-4 py-2 rounded-full text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition">نعم، تفريغ الخطة</button>
       </div>
     </div>
   </div>
