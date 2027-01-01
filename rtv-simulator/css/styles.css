@@ -552,12 +552,3 @@ select {
 html.dark select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23bfc9c2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 }
-.m3-appbar .m3-btn-filled {
-  background-color: #c92a2a;
-  color: #ffffff;
-}
-
-.m3-appbar #btnThemeToggle {
-  color: #f59f00;
-  border-color: rgba(255, 255, 255, 0.25);
-}
