@@ -6,12 +6,12 @@
   <meta name="description" content="محاكي الخطة الدراسية التفاعلي لطلبة قسم الإذاعة والتلفزيون في كلية الإعلام – جامعة اليرموك (المسار المنفرد 132 ساعة)." />
   <title>محاكي الخطة الدراسية – قسم الإذاعة والتلفزيون (جامعة اليرموك)</title>
 
-  <!-- الخط الرسمي: Cairo -->
+  
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS + إعداداته الأساسية المتوافقة مع ألوان M3 -->
+  
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -34,10 +34,10 @@
     };
   </script>
 
-  <!-- ملف التنسيق المنفصل (Material Design 3) -->
+  
   <link rel="stylesheet" href="./rtv-simulator/css/styles.css" />
 
-  <!-- ضبط عرض بطاقات الفئات وبطاقة حزم الجامعة الاختيارية الموحّدة دون قصّ النص -->
+  
   <style>
     #categoryPills.m3-kpi-grid {
       display: grid;
@@ -79,7 +79,7 @@
       }
     }
 
-    /* ألوان الأشرطة والحدود الجانبية لحزم الجامعة الاختيارية الثلاث */
+    
     .cat-bar-uni_elec_a { background-color: #a855f7; }
     .cat-bar-uni_elec_b { background-color: #d946ef; }
     .cat-bar-uni_elec_c { background-color: #8b5cf6; }
@@ -90,10 +90,10 @@
 </head>
 <body class="min-h-screen antialiased">
 
-  <!-- ==================== الشريط العلوي (M3 Top App Bar) ==================== -->
+  
   <header class="m3-appbar sticky top-0 z-30 no-print">
     <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- الشعار والهوية -->
+      
       <div class="flex items-center gap-3 min-w-0">
         <a
           href="./index.html"
@@ -129,7 +129,7 @@
         </div>
       </div>
 
-      <!-- أزرار الإجراءات الأساسية -->
+      
       <div class="flex items-center gap-2 flex-wrap">
         <a href="./index.html" class="m3-btn-outlined inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm">
           <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -174,20 +174,20 @@
     </div>
   </header>
 
-  <!-- ترويسة الطباعة (تظهر فقط عند الطباعة / PDF) -->
+  
   <div class="print-only mb-4 border-b-2 border-emerald-700 pb-2">
     <h1 class="text-xl font-extrabold">محاكي الخطة الدراسية – قسم الإذاعة والتلفزيون (جامعة اليرموك)</h1>
     <p class="text-xs text-gray-600">المسار المنفرد (132 ساعة معتمدة) — مرجع التخطيط الأوّلي؛ يُرجع دائماً إلى SIS للتثبّت النهائي.</p>
     <p id="printSummaryLine" class="text-xs font-bold mt-1"></p>
   </div>
 
-  <!-- ==================== المحتوى الرئيسي ==================== -->
+  
   <main class="max-w-[1480px] mx-auto px-4 sm:px-6 py-5 space-y-5 print-full">
 
-    <!-- لوحة الملخص والتقدم العريضة (M3 Hero Card) -->
+    
     <section class="m3-hero-card space-y-5 no-print">
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-        <!-- عمود التقدم الإجمالي -->
+        
         <div class="xl:col-span-7 flex flex-col justify-between gap-4 min-w-0">
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -231,7 +231,7 @@
           </div>
         </div>
 
-        <!-- عمود حاسبة موعد التخرج -->
+        
         <div class="xl:col-span-5 rounded-[20px] p-4 border divider-line bg-[var(--md-surface-container-low)] flex flex-col justify-between gap-3.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="flex flex-col gap-1.5 min-w-0">
@@ -250,10 +250,10 @@
         </div>
       </div>
 
-      <!-- بطاقات الفئات الخمس + البطاقة الموحّدة لحزم الجامعة الاختيارية (12 ساعة) -->
+      
       <div id="categoryPills" class="m3-kpi-grid"></div>
 
-      <!-- صف الأدوات الثانوية -->
+      
       <div class="m3-toolbar">
         <div class="m3-toolbar-group">
           <button id="btnOpenSettings" type="button" class="m3-btn-outlined inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
@@ -301,7 +301,7 @@
       </div>
     </section>
 
-    <!-- تنبيهات التعارض -->
+    
     <div id="errorBanner" class="hidden badge-danger rounded-[20px] p-4 border border-[var(--md-error)]/40 no-print" role="alert">
       <div class="flex items-start gap-3">
         <div class="w-9 h-9 rounded-full bg-black/10 dark:bg-black/20 flex items-center justify-center shrink-0">
@@ -318,7 +318,7 @@
       </div>
     </div>
 
-    <!-- رسالة اكتمال الخطة -->
+    
     <div id="celebrationBanner" class="hidden badge-brand rounded-[20px] p-4 border border-[var(--md-primary)]/40 no-print">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -332,10 +332,10 @@
       </div>
     </div>
 
-    <!-- مساحة العمل: القائمة الجانبية + لوحة الفصول -->
+    
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-      <!-- القائمة الجانبية: المساقات المتبقية -->
+      
       <aside class="order-2 lg:order-1 lg:col-span-4 xl:col-span-3 surface-card rounded-[24px] p-4 lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-104px)] flex flex-col gap-3.5 no-print">
         <div class="flex items-center justify-between gap-2 pb-2 border-b divider-line">
           <div class="min-w-0">
@@ -347,7 +347,7 @@
           <span id="remainingCountBadge" class="badge-brand px-2.5 py-0.5 rounded-full text-xs font-extrabold code-badge shrink-0">0</span>
         </div>
 
-        <!-- البحث -->
+        
         <div class="relative">
           <input
             id="sidebarSearch"
@@ -361,7 +361,7 @@
           </svg>
         </div>
 
-        <!-- الفلاتر -->
+        
         <div class="space-y-2.5">
           <select id="sidebarCatFilter" class="w-full max-w-full min-w-0 text-xs font-semibold px-3 py-2">
             <option value="all">جميع الفئات</option>
@@ -386,15 +386,15 @@
           حزم الجامعة الاختيارية (أ، ب، ج) تُطرح في جميع الفصول: وجاهية بالفصول العادية وأونلاين بالصيفي. المطلوب 12 ساعة (مساق على الأقل من كل حزمة + مساق رابع من أي حزمة). الاستدراكي غير محسوب ضمن الـ 132 ساعة.
         </p>
 
-        <!-- قائمة المواد -->
+        
         <div id="sidebarCourseList" class="flex-1 overflow-y-auto space-y-2 pl-1 max-h-[55vh] lg:max-h-none"></div>
       </aside>
 
-      <!-- اللوحة الرئيسية: الفصول الدراسية -->
+      
       <section class="order-1 lg:order-2 lg:col-span-8 xl:col-span-9 space-y-5 print-full min-w-0">
         <div id="yearsContainer" class="space-y-6"></div>
 
-        <!-- زر إضافة سنة خامسة -->
+        
         <div id="addYear5Wrap" class="flex justify-center pt-1 no-print">
           <button id="btnAddYear5" type="button" class="m3-btn-tonal inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
@@ -409,9 +409,9 @@
     </div>
   </main>
 
-  <!-- ==================== النوافذ المنبثقة (M3 Dialogs) ==================== -->
+  
 
-  <!-- 1. المواد المنجزة مسبقاً -->
+  
   <div id="modalPrior" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="modalPriorTitle">
     <div class="w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b divider-line flex items-center justify-between gap-3">
@@ -459,7 +459,7 @@
     </div>
   </div>
 
-  <!-- 2. إعدادات وسقف الساعات -->
+  
   <div id="modalSettings" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="modalSettingsTitle">
     <div class="w-full max-w-md shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b divider-line flex items-center justify-between">
@@ -499,7 +499,7 @@
     </div>
   </div>
 
-  <!-- 3. مراجعة المواد وحالة الأونلاين -->
+  
   <div id="modalOnline" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="modalOnlineTitle">
     <div class="w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b divider-line flex items-center justify-between gap-3">
@@ -535,7 +535,7 @@
     </div>
   </div>
 
-  <!-- 4. اختيار مساق سريع -->
+  
   <div id="modalPicker" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="modalPickerTitle">
     <div class="w-full max-w-lg max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b divider-line flex items-center justify-between gap-2">
@@ -558,7 +558,7 @@
     </div>
   </div>
 
-  <!-- 5. تأكيد تفريغ الخطة -->
+  
   <div id="modalConfirmClear" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="modalClearTitle">
     <div class="w-full max-w-sm shadow-2xl p-6 space-y-5">
       <div class="flex items-start gap-3">
@@ -581,10 +581,10 @@
     </div>
   </div>
 
-  <!-- حاوية الإشعارات -->
+  
   <div id="toastContainer" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none no-print" aria-live="polite"></div>
 
-  <!-- ملف البيانات أولاً ثم ملف المنطق -->
+  
   <script src="./rtv-simulator/js/courses.js"></script>
   <script src="./rtv-simulator/js/app.js"></script>
 </body>
