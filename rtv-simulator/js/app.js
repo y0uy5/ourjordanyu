@@ -683,14 +683,20 @@
     const eligibleOnly = document.getElementById("sidebarEligibleOnly").checked;
 
     let courses = getRemainingCourses();
-    document.getElementById("remainingCountBadge").textContent = courses.length;
-
+   
     courses = courses.filter((c) => {
-      if (catFilter !== "all" && c.category !== catFilter) return false;
-      if (query && !c.code.toLowerCase().includes(query) && !c.name.toLowerCase().includes(query)) return false;
-      if (eligibleOnly && activeTerm) return checkCanPlaceCourse(c.code, activeTerm.id).ok;
-      return true;
-    });
+    if (catFilter !== "all" && c.category !== catFilter) return false;
+    if (query && !c.code.toLowerCase().includes(query) && !c.name.toLowerCase().includes(query)) return false;
+    if (eligibleOnly && activeTerm) return checkCanPlaceCourse(c.code, activeTerm.id).ok;
+    return true;
+  });
+
+  const clearBtn = document.getElementById("btnClearSidebarSearch");
+  if (clearBtn) clearBtn.classList.toggle("hidden", query.length === 0);
+  const allRemaining = getRemainingCourses();
+  document.getElementById("remainingCountBadge").textContent = allRemaining.length;
+  const shownEl = document.getElementById("sidebarShownCount");
+  if (shownEl) shownEl.textContent = courses.length === allRemaining.length ? "" : `يعرض ${courses.length} من ${allRemaining.length}`;
 
     const listEl = document.getElementById("sidebarCourseList");
     if (courses.length === 0) {
