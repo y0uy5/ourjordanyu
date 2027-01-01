@@ -18,7 +18,8 @@
   const DEFAULT_SUMMER_ENABLED = { 1: false, 2: false, 3: true, 4: false, 5: false };
 
   // ==================== حالة التطبيق ====================
-  darkMode: false,
+  let state = {
+    darkMode: false,
     lightDefaultV2: true,
     maxYears: 4,
     summerEnabled: { ...DEFAULT_SUMMER_ENABLED },
@@ -323,20 +324,20 @@
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
           state = {
-            state = {
-        ...state,
-        ...parsed,
-        summerEnabled: { ...DEFAULT_SUMMER_ENABLED, ...(parsed.summerEnabled || {}) },
-        terms: parsed.terms && typeof parsed.terms === "object" ? parsed.terms : {},
-        priorCompleted: Array.isArray(parsed.priorCompleted) ? parsed.priorCompleted : [],
-        onlineOverrides: parsed.onlineOverrides && typeof parsed.onlineOverrides === "object" ? parsed.onlineOverrides : {},
-      };
+            ...state,
+            ...parsed,
+            summerEnabled: { ...DEFAULT_SUMMER_ENABLED, ...(parsed.summerEnabled || {}) },
+            terms: parsed.terms && typeof parsed.terms === "object" ? parsed.terms : {},
+            priorCompleted: Array.isArray(parsed.priorCompleted) ? parsed.priorCompleted : [],
+            onlineOverrides: parsed.onlineOverrides && typeof parsed.onlineOverrides === "object" ? parsed.onlineOverrides : {},
+          };
 
-      if (parsed.lightDefaultV2 !== true) {
-        state.darkMode = false;
-        state.lightDefaultV2 = true;
+          if (parsed.lightDefaultV2 !== true) {
+            state.darkMode = false;
+            state.lightDefaultV2 = true;
+          }
+        }
       }
-    }
     } catch (e) {
       console.warn("Could not load state from localStorage", e);
     }
@@ -524,7 +525,7 @@
     }
   }
 
- function renderDashboard(validation) {
+  function renderDashboard(validation) {
     const priorHrs = getPriorCompletedHours();
     const plannedHrs = getOrderedTerms().reduce((s, t) => s + getTermHours(t.id), 0);
     const totalHrs = priorHrs + plannedHrs;
@@ -594,6 +595,7 @@
       })
       .join("");
   }
+
   function renderTargetGraduation() {
     const ordered = getOrderedTerms();
     const targetSel = document.getElementById("targetGradSelect");
@@ -615,35 +617,42 @@
     const startIdx = ordered.findIndex((t) => t.id === state.startTermId);
     const targetIdx = ordered.findIndex((t) => t.id === state.targetGradTermId);
     const out = document.getElementById("targetGradOutput");
+    const wrap = document.getElementById("targetGradOutputWrap");
 
     const priorHrs = getPriorCompletedHours();
     const remainingHrs = Math.max(0, TOTAL_REQUIRED_HOURS - priorHrs);
+    let isValid = true;
+
     if (remainingHrs === 0) {
       out.textContent = `لقد أتممت جميع ساعات الخطة (${TOTAL_REQUIRED_HOURS} ساعة).`;
-      return;
-    }
-    if (targetIdx < startIdx) {
+    } else if (targetIdx < startIdx) {
       out.textContent = "فصل التخرج المستهدف يجب أن يكون بعد فصل البداية.";
-      return;
-    }
-
-    const windowTerms = ordered.slice(startIdx, targetIdx + 1);
-    const regularCount = windowTerms.filter((t) => t.type === "regular").length;
-    const hasTrainingDone = state.priorCompleted.includes("RTV 322");
-    const summerInWindow = windowTerms.some((t) => t.type === "summer");
-
-    let regularNeeded = remainingHrs;
-    let extraNote = "";
-    if (!hasTrainingDone && summerInWindow) {
-      regularNeeded = Math.max(0, remainingHrs - 6);
-      extraNote = " (بالإضافة إلى صيفي التدريب 6 ساعات)";
-    }
-
-    if (regularCount === 0) {
-      out.textContent = `الفترة المحددة لا تحتوي على فصول عادية (المتبقي: ${remainingHrs} ساعة).`;
+      isValid = false;
     } else {
-      const avg = (regularNeeded / regularCount).toFixed(1);
-      out.textContent = `تحتاج معدل ${avg} ساعة لكل فصل عادي متبقٍّ (${regularCount} فصول)${extraNote} للتخرج في موعدك.`;
+      const windowTerms = ordered.slice(startIdx, targetIdx + 1);
+      const regularCount = windowTerms.filter((t) => t.type === "regular").length;
+      const hasTrainingDone = state.priorCompleted.includes("RTV 322");
+      const summerInWindow = windowTerms.some((t) => t.type === "summer");
+
+      let regularNeeded = remainingHrs;
+      let extraNote = "";
+      if (!hasTrainingDone && summerInWindow) {
+        regularNeeded = Math.max(0, remainingHrs - 6);
+        extraNote = " (بالإضافة إلى صيفي التدريب 6 ساعات)";
+      }
+
+      if (regularCount === 0) {
+        out.textContent = `الفترة المحددة لا تحتوي على فصول عادية (المتبقي: ${remainingHrs} ساعة).`;
+        isValid = false;
+      } else {
+        const avg = (regularNeeded / regularCount).toFixed(1);
+        out.textContent = `تحتاج معدل ${avg} ساعة لكل فصل عادي متبقٍّ (${regularCount} فصول)${extraNote} للتخرج في موعدك.`;
+      }
+    }
+
+    if (wrap) {
+      wrap.classList.toggle("badge-brand", isValid);
+      wrap.classList.toggle("badge-amber", !isValid);
     }
   }
 
@@ -659,644 +668,4 @@
     list.innerHTML = validation.errors
       .map((e) => {
         const tLabel = getTermById(e.termId)?.label || e.termId;
-        return `
-          <li class="flex items-center justify-between gap-2">
-            <span>• <strong class="code-badge">${escapeHtml(e.code)}</strong> في (${escapeHtml(tLabel)}): ${escapeHtml(e.message)}</span>
-            <button type="button" data-focus-term="${escapeHtml(e.termId)}" class="shrink-0 underline font-bold hover:opacity-80">انتقال</button>
-          </li>
-        `;
-      })
-      .join("");
-
-    list.querySelectorAll("[data-focus-term]").forEach((btn) => {
-      btn.addEventListener("click", () => focusTerm(btn.dataset.focusTerm));
-    });
-  }
-
-  function renderSidebar() {
-    const activeTerm = getTermById(state.activeTermId) || getOrderedTerms()[0];
-    if (activeTerm) state.activeTermId = activeTerm.id;
-    document.getElementById("activeTermLabel").textContent = activeTerm ? activeTerm.label : "—";
-
-    const query = document.getElementById("sidebarSearch").value.trim().toLowerCase();
-    const catFilter = document.getElementById("sidebarCatFilter").value;
-    const eligibleOnly = document.getElementById("sidebarEligibleOnly").checked;
-
-    let courses = getRemainingCourses();
-   
-    courses = courses.filter((c) => {
-    if (catFilter !== "all" && c.category !== catFilter) return false;
-    if (query && !c.code.toLowerCase().includes(query) && !c.name.toLowerCase().includes(query)) return false;
-    if (eligibleOnly && activeTerm) return checkCanPlaceCourse(c.code, activeTerm.id).ok;
-    return true;
-  });
-
-  const clearBtn = document.getElementById("btnClearSidebarSearch");
-  if (clearBtn) clearBtn.classList.toggle("hidden", query.length === 0);
-  const allRemaining = getRemainingCourses();
-  document.getElementById("remainingCountBadge").textContent = allRemaining.length;
-  const shownEl = document.getElementById("sidebarShownCount");
-  if (shownEl) shownEl.textContent = courses.length === allRemaining.length ? "" : `يعرض ${courses.length} من ${allRemaining.length}`;
-
-    const listEl = document.getElementById("sidebarCourseList");
-    if (courses.length === 0) {
-      listEl.innerHTML = `<div class="text-center text-xs text-muted py-6">لا توجد مساقات مطابقة للبحث أو الفلتر.</div>`;
-      return;
-    }
-
-    listEl.innerHTML = courses
-      .map((c) => {
-        const check = activeTerm ? checkCanPlaceCourse(c.code, activeTerm.id) : { ok: true, reason: "" };
-        const isLocked = !check.ok;
-        return `
-          <div
-            draggable="true"
-            data-sidebar-code="${escapeHtml(c.code)}"
-            class="course-chip surface-elevated rounded-xl p-2.5 cat-${c.category} ${isLocked ? "opacity-75" : "cursor-pointer hover:border-emerald-500"}"
-            title="${escapeHtml(isLocked ? check.reason : "اضغط لإضافتها إلى الفصل النشط أو اسحبها إلى أي فصل")}"
-          >
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center flex-wrap gap-1.5">
-                  <span class="text-xs font-extrabold code-badge">${escapeHtml(c.code)}</span>
-                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded badge-neutral"><span class="code-badge">${c.hours}</span> س</span>
-                  ${c.isOnline ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded badge-amber">أونلاين</span>` : ""}
-                  ${c.summerOnly ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500">صيفي حصراً</span>` : ""}
-                </div>
-                <p class="text-xs font-semibold mt-1 leading-snug">${escapeHtml(c.name)}</p>
-                ${c.prereqs.length ? `<p class="text-[10px] text-muted mt-1">المتطلب: <span class="code-badge">${escapeHtml(c.prereqs.join("، "))}</span></p>` : ""}
-               ${isLocked ? `<p class="text-[10px] badge-danger font-semibold mt-1 leading-snug">🔒 ${escapeHtml(check.reason)}</p>` : ""}
-              </div>
-              <button
-                type="button"
-                data-add-code="${escapeHtml(c.code)}"
-                class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold transition ${isLocked ? "bg-red-500/10 text-red-500 hover:bg-red-500/20" : "bg-emerald-600 text-white hover:bg-emerald-700"}"
-                title="إضافة للفصل النشط"
-                aria-label="إضافة ${escapeHtml(c.code)} للفصل النشط"
-              >+</button>
-            </div>
-          </div>
-        `;
-      })
-      .join("");
-
-    listEl.querySelectorAll("[data-add-code]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        addCourseToTerm(btn.dataset.addCode, state.activeTermId);
-      });
-    });
-
-    listEl.querySelectorAll("[data-sidebar-code]").forEach((card) => {
-      card.addEventListener("click", () => addCourseToTerm(card.dataset.sidebarCode, state.activeTermId));
-      card.addEventListener("dragstart", (e) => {
-        draggedInfo = { code: card.dataset.sidebarCode, fromTermId: null };
-        e.dataTransfer.setData("text/plain", card.dataset.sidebarCode);
-      });
-      card.addEventListener("dragend", () => { draggedInfo = null; });
-      card.addEventListener("mouseenter", () => applyChainHighlight(card.dataset.sidebarCode));
-      card.addEventListener("mouseleave", clearChainHighlight);
-    });
-  }
-
-  function renderTimeline(validation) {
-    const container = document.getElementById("yearsContainer");
-    const addYear5Wrap = document.getElementById("addYear5Wrap");
-    addYear5Wrap.style.display = state.maxYears >= 5 ? "none" : "flex";
-
-    let html = "";
-    for (let y = 1; y <= state.maxYears; y++) {
-      const hasSummer = !!state.summerEnabled[y];
-      const termIds = [makeTermId(y, "S1"), makeTermId(y, "S2")];
-      if (hasSummer) termIds.push(makeTermId(y, "SU"));
-
-      html += `
-        <div class="year-block space-y-2.5">
-          <div class="flex items-center justify-between gap-2 px-1">
-            <h2 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-              ${YEAR_NAMES[y]}
-            </h2>
-            <button
-              type="button"
-              data-toggle-summer="${y}"
-              class="no-print text-xs font-bold px-3 py-1 rounded-xl border transition ${hasSummer ? "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20" : "surface-card hover:border-amber-500 text-muted hover:text-amber-500"}"
-            >
-              ${hasSummer ? "− إزالة الفصل الصيفي" : "+ إضافة فصل صيفي"}
-            </button>
-          </div>
-          <div class="grid grid-cols-1 ${hasSummer ? "xl:grid-cols-3 md:grid-cols-2" : "md:grid-cols-2"} gap-3 print-grid">
-            ${termIds.map((tid) => renderTermCard(tid, validation)).join("")}
-          </div>
-        </div>
-      `;
-    }
-    container.innerHTML = html;
-
-    container.querySelectorAll("[data-toggle-summer]").forEach((btn) => {
-      btn.addEventListener("click", () => toggleSummer(parseInt(btn.dataset.toggleSummer, 10)));
-    });
-
-    container.querySelectorAll("[data-term-card]").forEach((card) => {
-      const tid = card.dataset.termCard;
-      card.addEventListener("click", (e) => {
-        if (e.target.closest("button") || e.target.closest("[data-placed-code]")) return;
-        state.activeTermId = tid;
-        saveState();
-        renderAll();
-      });
-      card.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        card.classList.add("drop-active");
-      });
-      card.addEventListener("dragleave", () => card.classList.remove("drop-active"));
-      card.addEventListener("drop", (e) => {
-        e.preventDefault();
-        card.classList.remove("drop-active");
-        const code = (draggedInfo && draggedInfo.code) || e.dataTransfer.getData("text/plain");
-        if (!code) return;
-        if (draggedInfo && draggedInfo.fromTermId) {
-          moveCourse(code, draggedInfo.fromTermId, tid);
-        } else {
-          addCourseToTerm(code, tid);
-        }
-        draggedInfo = null;
-      });
-    });
-
-    container.querySelectorAll("[data-open-picker]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        state.activeTermId = btn.dataset.openPicker;
-        saveState();
-        openPickerModal(btn.dataset.openPicker);
-      });
-    });
-
-    container.querySelectorAll("[data-remove-course]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        removeCourseFromTerm(btn.dataset.removeCourse, btn.dataset.fromTerm);
-      });
-    });
-
-    container.querySelectorAll("[data-placed-code]").forEach((chip) => {
-      chip.addEventListener("dragstart", (e) => {
-        draggedInfo = { code: chip.dataset.placedCode, fromTermId: chip.dataset.fromTerm };
-        e.dataTransfer.setData("text/plain", chip.dataset.placedCode);
-      });
-      chip.addEventListener("dragend", () => { draggedInfo = null; });
-      chip.addEventListener("mouseenter", () => applyChainHighlight(chip.dataset.placedCode));
-      chip.addEventListener("mouseleave", clearChainHighlight);
-    });
-  }
-
-  function renderTermCard(termId, validation) {
-    const term = getTermById(termId);
-    const list = state.terms[termId] || [];
-    const hrs = getTermHours(termId);
-    const cap = getCapForTerm(term);
-    const priorHrs = getPriorHoursBeforeTerm(termId);
-    const afterHrs = priorHrs + hrs;
-    const isSummer = term.type === "summer";
-    const isActive = state.activeTermId === termId;
-
-    const pct = Math.min(100, (hrs / cap) * 100);
-    let barColor = "bg-emerald-500";
-    if (hrs > cap) barColor = "bg-red-500";
-    else if (hrs === cap) barColor = "bg-amber-500";
-
-    const coursesHtml = list.length === 0
-      ? `<div class="h-full min-h-[56px] rounded-xl border border-dashed divider-line flex items-center justify-center text-[11px] text-muted">اسحب مساقاً إلى هنا أو اضغط إضافة</div>`
-      : list.map((code) => {
-          const c = getCourse(code);
-          const errs = validation.errorMap[`${termId}|${code}`] || [];
-          const hasErr = errs.length > 0;
-          const titleMsg = hasErr
-            ? errs.join(" | ")
-            : c.prereqs.length
-              ? `المتطلب: ${c.prereqs.join("، ")}`
-              : "بدون متطلب سابق";
-          return `
-            <div
-              draggable="true"
-              data-placed-code="${escapeHtml(c.code)}"
-              data-from-term="${escapeHtml(termId)}"
-              class="course-chip surface-elevated rounded-xl px-2.5 py-2 cat-${c.category} cursor-grab active:cursor-grabbing ${hasErr ? "has-error" : ""}"
-              title="${escapeHtml(titleMsg)}"
-            >
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="flex items-center flex-wrap gap-1">
-                    <span class="text-[11px] font-extrabold code-badge">${escapeHtml(c.code)}</span>
-                    <span class="text-[10px] font-bold text-muted code-badge">(${c.hours})</span>
-                    ${c.isOnline ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-500">أونلاين</span>` : ""}
-                    ${c.summerOnly ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500">صيفي</span>` : ""}
-                  </div>
-                  <p class="text-[11px] font-semibold leading-snug mt-0.5">${escapeHtml(c.name)}</p>
-                  ${hasErr ? `<p class="text-[10px] text-red-500 font-bold mt-0.5 leading-snug">⚠ ${escapeHtml(errs[0])}</p>` : ""}
-                </div>
-                <button
-                  type="button"
-                  data-remove-course="${escapeHtml(c.code)}"
-                  data-from-term="${escapeHtml(termId)}"
-                  class="no-print shrink-0 w-5 h-5 rounded-md hover:bg-red-500/20 text-muted hover:text-red-500 flex items-center justify-center text-sm leading-none transition"
-                  title="إزالة المساق"
-                  aria-label="إزالة ${escapeHtml(c.code)}"
-                >×</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-
-    return `
-      <div
-        data-term-card="${termId}"
-        class="surface-card rounded-2xl p-3 flex flex-col gap-2.5 transition ${isActive ? "semester-active" : ""} ${isSummer ? "border-amber-500/40" : ""}"
-      >
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <h3 class="text-xs sm:text-sm font-extrabold">${term.label}</h3>
-            <p class="text-[10px] text-muted code-badge mt-0.5">قبله: ${priorHrs} س • بعده: ${afterHrs} س</p>
-          </div>
-          <span class="text-xs font-extrabold code-badge px-2 py-0.5 rounded-lg surface-elevated ${hrs > cap ? "text-red-500" : hrs === cap ? "text-amber-500" : "text-emerald-500"}">
-            ${hrs}/${cap} س
-          </span>
-        </div>
-
-        ${isSummer ? `<div class="text-[10px] font-bold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">فصل صيفي — يُسمح بالتدريب الميداني هنا</div>` : ""}
-
-        <div class="w-full h-1.5 rounded-full bg-gray-200 dark:bg-[#303133] overflow-hidden">
-          <div class="h-full ${barColor} transition-all duration-300" style="width: ${pct}%"></div>
-        </div>
-
-        <div class="flex-1 space-y-1.5 min-h-[64px]">${coursesHtml}</div>
-
-        <button
-          type="button"
-          data-open-picker="${termId}"
-          class="no-print w-full py-1.5 rounded-xl text-[11px] font-bold surface-elevated hover:border-emerald-500 hover:text-emerald-500 transition"
-        >+ أضف مساقاً</button>
-      </div>
-    `;
-  }
-
-  // ==================== إبراز سلسلة المتطلبات عند التمرير ====================
-  function applyChainHighlight(code) {
-    const course = getCourse(code);
-    if (!course) return;
-    const prereqs = new Set(course.prereqs);
-    const unlocks = new Set(getCoursesUnlockedBy(code));
-
-    document.querySelectorAll("[data-placed-code], [data-sidebar-code]").forEach((el) => {
-      const cCode = el.dataset.placedCode || el.dataset.sidebarCode;
-      el.classList.remove("highlight-self", "highlight-prereq", "highlight-unlock", "highlight-dim");
-      if (cCode === code) el.classList.add("highlight-self");
-      else if (prereqs.has(cCode)) el.classList.add("highlight-prereq");
-      else if (unlocks.has(cCode)) el.classList.add("highlight-unlock");
-      else el.classList.add("highlight-dim");
-    });
-  }
-
-  function clearChainHighlight() {
-    document.querySelectorAll(".highlight-self, .highlight-prereq, .highlight-unlock, .highlight-dim").forEach((el) => {
-      el.classList.remove("highlight-self", "highlight-prereq", "highlight-unlock", "highlight-dim");
-    });
-  }
-
-  // ==================== النوافذ المنبثقة ====================
-  function openModal(id) {
-    const m = document.getElementById(id);
-    if (!m) return;
-    m.classList.remove("hidden");
-    m.classList.add("flex");
-  }
-
-  function closeModal(id) {
-    const m = document.getElementById(id);
-    if (!m) return;
-    m.classList.add("hidden");
-    m.classList.remove("flex");
-  }
-
-  function closeAllModals() {
-    document.querySelectorAll("[id^='modal']").forEach((m) => {
-      m.classList.add("hidden");
-      m.classList.remove("flex");
-    });
-  }
-
-  function renderPriorModal() {
-    const q = document.getElementById("priorSearch").value.trim().toLowerCase();
-    const cat = document.getElementById("priorCatFilter").value;
-    const hrs = getPriorCompletedHours();
-
-    document.getElementById("priorModalHours").textContent = hrs;
-    const b80 = document.getElementById("prior80Badge");
-    if (hrs >= 80) {
-      b80.textContent = "✓ مؤهل للتدريب الميداني (+80 ساعة)";
-      b80.className = "px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400";
-    } else {
-      b80.textContent = `ينقصك ${80 - hrs} ساعة للتدريب الميداني`;
-      b80.className = "px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400";
-    }
-
-    const container = document.getElementById("priorCourseList");
-    let html = "";
-    for (const [catKey, meta] of Object.entries(CATEGORY_META)) {
-      if (cat !== "all" && cat !== catKey) continue;
-      const list = getAllCourses().filter((c) => {
-        if (c.category !== catKey) return false;
-        if (q && !c.code.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q)) return false;
-        return true;
-      });
-      if (list.length === 0) continue;
-
-      html += `
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <h4 class="text-xs font-extrabold flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full ${meta.dot}"></span>
-              ${meta.label} (${meta.reqHours} ساعة)
-            </h4>
-            <button type="button" data-select-cat="${catKey}" class="text-[11px] font-bold text-emerald-500 hover:underline">تحديد الكل</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${list.map((c) => {
-              const checked = state.priorCompleted.includes(c.code);
-              return `
-                <label class="flex items-center gap-2.5 p-2.5 rounded-xl surface-elevated cursor-pointer cat-${c.category} ${checked ? "border-emerald-500/60 bg-emerald-500/10" : ""}">
-                  <input type="checkbox" data-prior-code="${escapeHtml(c.code)}" ${checked ? "checked" : ""} class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4 shrink-0" />
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-1.5">
-                      <span class="text-xs font-extrabold code-badge">${escapeHtml(c.code)}</span>
-                      <span class="text-[10px] text-muted code-badge">(${c.hours} س)</span>
-                    </div>
-                    <p class="text-[11px] font-semibold truncate">${escapeHtml(c.name)}</p>
-                  </div>
-                </label>
-              `;
-            }).join("")}
-          </div>
-        </div>
-      `;
-    }
-    container.innerHTML = html || `<p class="text-center text-xs text-muted py-6">لا توجد نتائج مطابقة.</p>`;
-
-    container.querySelectorAll("[data-prior-code]").forEach((cb) => {
-      cb.addEventListener("change", () => {
-        const code = cb.dataset.priorCode;
-        if (cb.checked) {
-          if (!state.priorCompleted.includes(code)) state.priorCompleted.push(code);
-          for (const tid of Object.keys(state.terms)) {
-            state.terms[tid] = state.terms[tid].filter((x) => x !== code);
-          }
-        } else {
-          state.priorCompleted = state.priorCompleted.filter((x) => x !== code);
-        }
-        saveState();
-        renderPriorModal();
-        renderAll();
-      });
-    });
-
-    container.querySelectorAll("[data-select-cat]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const catKey = btn.dataset.selectCat;
-        const catCourses = getAllCourses().filter((c) => c.category === catKey);
-        const maxC = CATEGORY_META[catKey].maxCourses;
-        let added = 0;
-        for (const c of catCourses) {
-          if (state.priorCompleted.includes(c.code)) continue;
-          if ((catKey === "col_elec" || catKey === "dept_elec") && countUsedInCategory(catKey) >= maxC) break;
-          state.priorCompleted.push(c.code);
-          for (const tid of Object.keys(state.terms)) {
-            state.terms[tid] = state.terms[tid].filter((x) => x !== c.code);
-          }
-          added++;
-        }
-        saveState();
-        renderPriorModal();
-        renderAll();
-        if (added > 0) showToast(`تم تحديد ${added} مساقاً كمواد منجزة.`, "success");
-      });
-    });
-  }
-
-  function renderOnlineModal() {
-    const q = document.getElementById("onlineSearch").value.trim().toLowerCase();
-    const body = document.getElementById("onlineTableBody");
-    const list = getAllCourses().filter((c) => !q || c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q));
-    body.innerHTML = list
-      .map(
-        (c) => `
-      <tr class="border-b divider-line">
-        <td class="py-2 px-2 font-extrabold code-badge whitespace-nowrap">${escapeHtml(c.code)}</td>
-        <td class="py-2 px-2 font-semibold">${escapeHtml(c.name)}</td>
-        <td class="py-2 px-2 text-center code-badge">${c.hours}</td>
-        <td class="py-2 px-2 text-muted code-badge">${c.prereqs.length ? escapeHtml(c.prereqs.join("، ")) : "—"}</td>
-        <td class="py-2 px-2 text-center">
-          <label class="inline-flex items-center cursor-pointer">
-            <input type="checkbox" data-online-code="${escapeHtml(c.code)}" ${c.isOnline ? "checked" : ""} class="sr-only peer" />
-            <div class="w-9 h-5 bg-gray-400/40 peer-focus:outline-none rounded-full peer peer-checked:bg-blue-500 relative transition after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:-translate-x-4"></div>
-          </label>
-        </td>
-      </tr>
-    `
-      )
-      .join("");
-
-    body.querySelectorAll("[data-online-code]").forEach((cb) => {
-      cb.addEventListener("change", () => {
-        state.onlineOverrides[cb.dataset.onlineCode] = cb.checked;
-        saveState();
-        renderAll();
-      });
-    });
-  }
-
-  function openPickerModal(termId) {
-    state.activeTermId = termId;
-    openModal("modalPicker");
-    renderPickerModal();
-  }
-
-  function renderPickerModal() {
-    const term = getTermById(state.activeTermId);
-    if (!term) return;
-    document.getElementById("pickerTermName").textContent = term.label;
-    document.getElementById("pickerTermMeta").textContent =
-      `الساعات الحالية: ${getTermHours(term.id)} / ${getCapForTerm(term)} • قبله: ${getPriorHoursBeforeTerm(term.id)} ساعة`;
-
-    const q = document.getElementById("pickerSearch").value.trim().toLowerCase();
-    const eligibleOnly = document.getElementById("pickerEligibleOnly").checked;
-    const list = getRemainingCourses().filter((c) => {
-      if (q && !c.code.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q)) return false;
-      if (eligibleOnly) return checkCanPlaceCourse(c.code, term.id).ok;
-      return true;
-    });
-
-    const el = document.getElementById("pickerCourseList");
-    if (list.length === 0) {
-      el.innerHTML = `<p class="text-center text-xs text-muted py-6">لا توجد مساقات متاحة مطابقة.</p>`;
-      return;
-    }
-    el.innerHTML = list
-      .map((c) => {
-        const check = checkCanPlaceCourse(c.code, term.id);
-        return `
-          <div class="surface-elevated rounded-xl p-2.5 cat-${c.category} flex items-center justify-between gap-2 ${check.ok ? "" : "opacity-70"}">
-            <div class="min-w-0">
-              <div class="flex items-center flex-wrap gap-1.5">
-                <span class="text-xs font-extrabold code-badge">${escapeHtml(c.code)}</span>
-                <span class="text-[10px] text-muted code-badge">${c.hours} س</span>
-                ${c.isOnline ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-500">أونلاين</span>` : ""}
-                ${c.summerOnly ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500">صيفي حصراً</span>` : ""}
-              </div>
-              <p class="text-xs font-semibold mt-0.5">${escapeHtml(c.name)}</p>
-              ${!check.ok ? `<p class="text-[10px] text-red-500 font-semibold mt-0.5">🔒 ${escapeHtml(check.reason)}</p>` : ""}
-            </div>
-            <button type="button" data-pick-code="${escapeHtml(c.code)}" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold ${check.ok ? "bg-emerald-600 text-white hover:bg-emerald-700" : "bg-red-500/10 text-red-500"}">إضافة</button>
-          </div>
-        `;
-      })
-      .join("");
-
-    el.querySelectorAll("[data-pick-code]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (addCourseToTerm(btn.dataset.pickCode, term.id)) {
-          renderPickerModal();
-        }
-      });
-    });
-  }
-
-  // ==================== التشغيل وربط الأحداث ====================
-  function init() {
-    loadState();
-
-    document.getElementById("btnThemeToggle").addEventListener("click", () => {
-      state.darkMode = !state.darkMode;
-      applyTheme();
-      saveState();
-    });
-
-    document.getElementById("btnOpenPrior").addEventListener("click", () => {
-      renderPriorModal();
-      openModal("modalPrior");
-    });
-
-    document.getElementById("btnLoadPreset").addEventListener("click", loadPresetPlan);
-
-    document.getElementById("btnOpenSettings").addEventListener("click", () => {
-      document.getElementById("inputRegularCap").value = state.regularCap;
-      document.getElementById("valRegularCap").textContent = state.regularCap;
-      document.getElementById("inputSummerCap").value = state.summerCap;
-      document.getElementById("valSummerCap").textContent = state.summerCap;
-      document.getElementById("inputStrictCap").checked = state.strictCap;
-      openModal("modalSettings");
-    });
-
-    document.getElementById("btnOpenOnline").addEventListener("click", () => {
-      renderOnlineModal();
-      openModal("modalOnline");
-    });
-
-    document.getElementById("btnCopyPlan").addEventListener("click", copyPlanSummary);
-    document.getElementById("btnPrint").addEventListener("click", () => window.print());
-    document.getElementById("btnCelebratePrint").addEventListener("click", () => window.print());
-    document.getElementById("btnClearPlan").addEventListener("click", () => openModal("modalConfirmClear"));
-
-    document.getElementById("btnDoClearPlan").addEventListener("click", () => {
-      state.terms = {};
-      ensureTermArrays();
-      saveState();
-      closeModal("modalConfirmClear");
-      renderAll();
-      showToast("تم تفريغ جميع الفصول بنجاح.", "info");
-    });
-
-    document.getElementById("btnAddYear5").addEventListener("click", () => {
-      state.maxYears = 5;
-      saveState();
-      renderAll();
-      showToast("تمت إضافة السنة الخامسة.", "info");
-    });
-
-    document.getElementById("inputRegularCap").addEventListener("input", (e) => {
-      state.regularCap = parseInt(e.target.value, 10);
-      document.getElementById("valRegularCap").textContent = state.regularCap;
-      saveState();
-      renderAll();
-    });
-
-    document.getElementById("inputSummerCap").addEventListener("input", (e) => {
-      state.summerCap = parseInt(e.target.value, 10);
-      document.getElementById("valSummerCap").textContent = state.summerCap;
-      saveState();
-      renderAll();
-    });
-
-    document.getElementById("inputStrictCap").addEventListener("change", (e) => {
-      state.strictCap = e.target.checked;
-      saveState();
-      renderAll();
-    });
-
-    document.getElementById("targetGradSelect").addEventListener("change", (e) => {
-      state.targetGradTermId = e.target.value;
-      saveState();
-      renderTargetGraduation();
-    });
-
-    document.getElementById("startTermSelect").addEventListener("change", (e) => {
-      state.startTermId = e.target.value;
-      saveState();
-      renderTargetGraduation();
-    });
-
-    document.getElementById("sidebarSearch").addEventListener("input", renderSidebar);
-    document.getElementById("sidebarCatFilter").addEventListener("change", renderSidebar);
-    document.getElementById("sidebarEligibleOnly").addEventListener("change", renderSidebar);
-
-    document.getElementById("priorSearch").addEventListener("input", renderPriorModal);
-    document.getElementById("priorCatFilter").addEventListener("change", renderPriorModal);
-    document.getElementById("btnClearPrior").addEventListener("click", () => {
-      state.priorCompleted = [];
-      saveState();
-      renderPriorModal();
-      renderAll();
-    });
-
-    document.getElementById("onlineSearch").addEventListener("input", renderOnlineModal);
-    document.getElementById("btnResetOnline").addEventListener("click", () => {
-      state.onlineOverrides = {};
-      saveState();
-      renderOnlineModal();
-      renderAll();
-      showToast("تمت استعادة حالة الأونلاين الافتراضية.", "info");
-    });
-
-    document.getElementById("pickerSearch").addEventListener("input", renderPickerModal);
-    document.getElementById("pickerEligibleOnly").addEventListener("change", renderPickerModal);
-
-    document.querySelectorAll("[data-close]").forEach((btn) => {
-      btn.addEventListener("click", () => closeModal(btn.dataset.close));
-    });
-
-    document.querySelectorAll("[id^='modal']").forEach((m) => {
-      m.addEventListener("click", (e) => {
-        if (e.target === m) closeModal(m.id);
-      });
-    });
-
-    // إغلاق أي نافذة منبثقة عند الضغط على زر Escape
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeAllModals();
-    });
-
-    renderAll();
-  }
-
-  init();
-})();
+        return
