@@ -524,7 +524,7 @@
     }
   }
 
-  function renderDashboard(validation) {
+ function renderDashboard(validation) {
     const priorHrs = getPriorCompletedHours();
     const plannedHrs = getOrderedTerms().reduce((s, t) => s + getTermHours(t.id), 0);
     const totalHrs = priorHrs + plannedHrs;
@@ -594,7 +594,6 @@
       })
       .join("");
   }
-
   function renderTargetGraduation() {
     const ordered = getOrderedTerms();
     const targetSel = document.getElementById("targetGradSelect");
