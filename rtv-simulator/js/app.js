@@ -323,15 +323,20 @@
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
           state = {
-            ...state,
-            ...parsed,
-            summerEnabled: { ...DEFAULT_SUMMER_ENABLED, ...(parsed.summerEnabled || {}) },
-            terms: parsed.terms && typeof parsed.terms === "object" ? parsed.terms : {},
-            priorCompleted: Array.isArray(parsed.priorCompleted) ? parsed.priorCompleted : [],
-            onlineOverrides: parsed.onlineOverrides && typeof parsed.onlineOverrides === "object" ? parsed.onlineOverrides : {},
-          };
-        }
+            state = {
+        ...state,
+        ...parsed,
+        summerEnabled: { ...DEFAULT_SUMMER_ENABLED, ...(parsed.summerEnabled || {}) },
+        terms: parsed.terms && typeof parsed.terms === "object" ? parsed.terms : {},
+        priorCompleted: Array.isArray(parsed.priorCompleted) ? parsed.priorCompleted : [],
+        onlineOverrides: parsed.onlineOverrides && typeof parsed.onlineOverrides === "object" ? parsed.onlineOverrides : {},
+      };
+
+      if (parsed.lightDefaultV2 !== true) {
+        state.darkMode = false;
+        state.lightDefaultV2 = true;
       }
+    }
     } catch (e) {
       console.warn("Could not load state from localStorage", e);
     }
