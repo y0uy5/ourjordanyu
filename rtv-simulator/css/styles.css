@@ -92,238 +92,49 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* الأسطح والحاويات بأسلوب M3 */
-.surface-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
+/* ==================== M3 Header, Hero & Toolbars ==================== */
+.m3-appbar {
+  background-color: color-mix(in srgb, var(--md-surface-container) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--md-outline-variant);
 }
 
-.surface-elevated {
-  background-color: var(--bg-elevated);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-}
-
-.term-card {
-  background-color: var(--md-surface-container-low);
+.m3-hero-card {
+  background-color: var(--md-surface-container);
   border: 1px solid var(--md-outline-variant);
-  border-radius: 20px;
+  border-radius: 24px;
+  padding: 20px;
 }
 
-.term-card.is-summer {
-  background-color: color-mix(in srgb, var(--md-tertiary-container) 35%, var(--md-surface-container-low));
-  border-color: color-mix(in srgb, var(--md-tertiary) 45%, var(--md-outline-variant));
+.m3-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
 }
 
-.cat-card {
-  background-color: var(--md-surface-container-low);
-  border: 1px solid var(--md-outline-variant);
+.m3-kpi-grid .cat-card {
+  border-radius: 18px;
+  padding: 14px;
+  min-height: 92px;
 }
 
-.cat-card.is-done {
-  background-color: color-mix(in srgb, var(--md-primary-container) 30%, var(--md-surface-container-low));
-  border-color: color-mix(in srgb, var(--md-primary) 50%, var(--md-outline-variant));
+.m3-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--md-outline-variant);
 }
 
-.divider-line {
-  border-color: var(--border-color);
+.m3-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-.text-muted {
-  color: var(--text-muted);
-}
-
-.text-brand {
-  color: var(--md-primary);
-}
-
-.code-badge {
-  direction: ltr;
-  unicode-bidi: isolate;
-  font-variant-numeric: tabular-nums;
-}
-
-/* شارات الحالة بأدوار M3 */
-.badge-neutral {
-  background-color: var(--md-surface-container-high);
-  color: var(--md-on-surface-variant);
-}
-
-.badge-brand {
-  background-color: var(--md-primary-container);
-  color: var(--md-on-primary-container);
-}
-
-.badge-amber {
-  background-color: var(--md-tertiary-container);
-  color: var(--md-on-tertiary-container);
-}
-
-.badge-danger {
-  background-color: var(--md-error-container);
-  color: var(--md-on-error-container);
-}
-
-.badge-online {
-  background-color: color-mix(in srgb, #0ea5e9 18%, transparent);
-  color: #0284c7;
-}
-
-html.dark .badge-online {
-  color: #7dd3fc;
-}
-
-.progress-track {
-  background-color: var(--md-surface-container-highest);
-}
-
-/* ألوان تمييز الفئات الست */
-.cat-uni_req   { border-right: 4px solid #6366f1; }
-.cat-uni_elec  { border-right: 4px solid #a855f7; }
-.cat-col_req   { border-right: 4px solid #0ea5e9; }
-.cat-col_elec  { border-right: 4px solid #14b8a6; }
-.cat-dept_req  { border-right: 4px solid #10b981; }
-.cat-dept_elec { border-right: 4px solid #f59e0b; }
-
-.cat-bar-uni_req   { background-color: #6366f1; }
-.cat-bar-uni_elec  { background-color: #a855f7; }
-.cat-bar-col_req   { background-color: #0ea5e9; }
-.cat-bar-col_elec  { background-color: #14b8a6; }
-.cat-bar-dept_req  { background-color: #10b981; }
-.cat-bar-dept_elec { background-color: #f59e0b; }
-
-/* تأثيرات التفاعل وسلسلة المتطلبات */
-.course-chip {
-  transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1),
-              box-shadow 0.16s cubic-bezier(0.2, 0, 0, 1),
-              border-color 0.16s cubic-bezier(0.2, 0, 0, 1),
-              background-color 0.16s cubic-bezier(0.2, 0, 0, 1),
-              opacity 0.16s ease;
-}
-
-.course-chip:hover {
-  background-color: var(--md-surface-container-high);
-}
-
-.course-chip.is-locked {
-  opacity: 0.78;
-}
-
-.course-chip.highlight-self {
-  box-shadow: 0 0 0 2px var(--md-primary);
-  transform: translateY(-1px);
-}
-
-.course-chip.highlight-prereq {
-  box-shadow: 0 0 0 2px #3b82f6;
-  background-color: color-mix(in srgb, #3b82f6 14%, var(--md-surface-container-low)) !important;
-}
-
-.course-chip.highlight-unlock {
-  box-shadow: 0 0 0 2px var(--md-primary);
-  background-color: color-mix(in srgb, var(--md-primary) 14%, var(--md-surface-container-low)) !important;
-}
-
-.course-chip.highlight-dim {
-  opacity: 0.42;
-}
-
-.course-chip.has-error {
-  box-shadow: 0 0 0 2px var(--md-error);
-  background-color: var(--md-error-container) !important;
-  color: var(--md-on-error-container);
-}
-
-/* مؤشرات السحب والإفلات والفصل النشط */
-.drop-active {
-  border-color: var(--md-primary) !important;
-  background-color: color-mix(in srgb, var(--md-primary-container) 28%, var(--md-surface-container-low)) !important;
-}
-
-.semester-active {
-  border-color: var(--md-primary);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-primary) 55%, transparent);
-}
-
-/* شريط التمرير */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--md-outline) 45%, transparent);
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--md-outline) 70%, transparent);
-}
-
-/* إعدادات الطباعة وتصدير PDF */
-.print-only {
-  display: none;
-}
-
-@media print {
-  @page {
-    size: A4 landscape;
-    margin: 10mm;
-  }
-
-  html,
-  body,
-  html.dark,
-  html.dark body {
-    background: #ffffff !important;
-    color: #111827 !important;
-  }
-
-  .no-print {
-    display: none !important;
-  }
-
-  .print-only {
-    display: block !important;
-  }
-
-  .surface-card,
-  .surface-elevated,
-  .term-card,
-  .cat-card {
-    background: #ffffff !important;
-    border: 1px solid #d1d5db !important;
-    box-shadow: none !important;
-  }
-
-  .print-full {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  .print-grid {
-    display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 10px !important;
-  }
-
-  .year-block {
-    break-inside: avoid;
-    page-break-inside: avoid;
-    margin-bottom: 10px;
-  }
-
-  .text-muted {
-    color: #4b5563 !important;
-  }
-}
 /* ==================== M3 Typography, Focus & Buttons ==================== */
 .m3-title {
   font-size: clamp(1.05rem, 1.5vw, 1.35rem);
@@ -380,7 +191,69 @@ html.dark .badge-online {
   outline: 2px solid var(--md-primary);
   outline-offset: 2px;
 }
-/* ==================== M3 Cards, Chips & Progress (Step 3) ==================== */
+
+/* ==================== Surfaces & Containers ==================== */
+.surface-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+}
+
+.surface-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+.divider-line {
+  border-color: var(--border-color);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.text-brand {
+  color: var(--md-primary);
+}
+
+.code-badge {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== Status Badges ==================== */
+.badge-neutral {
+  background-color: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+}
+
+.badge-brand {
+  background-color: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.badge-amber {
+  background-color: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+}
+
+.badge-danger {
+  background-color: var(--md-error-container);
+  color: var(--md-on-error-container);
+}
+
+.badge-online {
+  background-color: color-mix(in srgb, #0ea5e9 18%, transparent);
+  color: #0284c7;
+}
+
+html.dark .badge-online {
+  color: #7dd3fc;
+}
+
+/* ==================== Terms, Category Cards & Progress ==================== */
 .term-card {
   background-color: var(--md-surface-container-low);
   border: 1px solid var(--md-outline-variant);
@@ -389,7 +262,13 @@ html.dark .badge-online {
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
-.term-card.semester-active {
+.term-card.is-summer {
+  background-color: color-mix(in srgb, var(--md-tertiary-container) 35%, var(--md-surface-container-low));
+  border-color: color-mix(in srgb, var(--md-tertiary) 45%, var(--md-outline-variant));
+}
+
+.term-card.semester-active,
+.semester-active {
   border-color: var(--md-primary);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-primary) 28%, transparent);
 }
@@ -402,16 +281,19 @@ html.dark .badge-online {
   transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
-.course-chip {
-  background-color: var(--md-surface-container);
-  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 75%, transparent);
-  border-radius: 14px;
-  box-shadow: none;
+.drop-active {
+  border-color: var(--md-primary) !important;
+  background-color: color-mix(in srgb, var(--md-primary-container) 28%, var(--md-surface-container-low)) !important;
 }
 
-.course-chip:hover {
-  border-color: var(--md-outline);
-  background-color: var(--md-surface-container-high);
+.cat-card {
+  background-color: var(--md-surface-container-low);
+  border: 1px solid var(--md-outline-variant);
+}
+
+.cat-card.is-done {
+  background-color: color-mix(in srgb, var(--md-primary-container) 30%, var(--md-surface-container-low));
+  border-color: color-mix(in srgb, var(--md-primary) 50%, var(--md-outline-variant));
 }
 
 .progress-track {
@@ -433,7 +315,76 @@ html.dark .badge-online {
   border-color: var(--md-primary);
   color: var(--md-on-primary-container);
 }
-/* ==================== M3 Inputs, Selects & Modals (Step 4) ==================== */
+
+/* ==================== Course Chips & Chain Highlights ==================== */
+.course-chip {
+  background-color: var(--md-surface-container);
+  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 75%, transparent);
+  border-radius: 14px;
+  box-shadow: none;
+  transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1),
+              box-shadow 0.16s cubic-bezier(0.2, 0, 0, 1),
+              border-color 0.16s cubic-bezier(0.2, 0, 0, 1),
+              background-color 0.16s cubic-bezier(0.2, 0, 0, 1),
+              opacity 0.16s ease;
+}
+
+.course-chip:hover {
+  background-color: var(--md-surface-container-high);
+  border-top-color: var(--md-outline);
+  border-bottom-color: var(--md-outline);
+  border-left-color: var(--md-outline);
+}
+
+.course-chip-sidebar {
+  border-radius: 16px;
+}
+
+.course-chip.is-locked {
+  opacity: 0.78;
+}
+
+.course-chip.highlight-self {
+  box-shadow: 0 0 0 2px var(--md-primary);
+  transform: translateY(-1px);
+}
+
+.course-chip.highlight-prereq {
+  box-shadow: 0 0 0 2px #3b82f6;
+  background-color: color-mix(in srgb, #3b82f6 14%, var(--md-surface-container-low)) !important;
+}
+
+.course-chip.highlight-unlock {
+  box-shadow: 0 0 0 2px var(--md-primary);
+  background-color: color-mix(in srgb, var(--md-primary) 14%, var(--md-surface-container-low)) !important;
+}
+
+.course-chip.highlight-dim {
+  opacity: 0.42;
+}
+
+.course-chip.has-error {
+  box-shadow: 0 0 0 2px var(--md-error);
+  background-color: var(--md-error-container) !important;
+  color: var(--md-on-error-container);
+}
+
+/* ألوان تمييز الفئات الست (موضوعة بعد .course-chip و .surface-elevated حتى لا يُلغى الشريط الجانبي الملوّن) */
+.cat-uni_req   { border-right: 4px solid #6366f1; }
+.cat-uni_elec  { border-right: 4px solid #a855f7; }
+.cat-col_req   { border-right: 4px solid #0ea5e9; }
+.cat-col_elec  { border-right: 4px solid #14b8a6; }
+.cat-dept_req  { border-right: 4px solid #10b981; }
+.cat-dept_elec { border-right: 4px solid #f59e0b; }
+
+.cat-bar-uni_req   { background-color: #6366f1; }
+.cat-bar-uni_elec  { background-color: #a855f7; }
+.cat-bar-col_req   { background-color: #0ea5e9; }
+.cat-bar-col_elec  { background-color: #14b8a6; }
+.cat-bar-dept_req  { background-color: #10b981; }
+.cat-bar-dept_elec { background-color: #f59e0b; }
+
+/* ==================== Inputs, Selects, Modals & Toasts ==================== */
 input[type="search"],
 input[type="text"],
 select {
@@ -441,7 +392,7 @@ select {
   color: var(--md-on-surface);
   border: 1px solid var(--md-outline-variant);
   border-radius: 12px;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 input[type="search"]:focus,
@@ -449,6 +400,7 @@ input[type="text"]:focus,
 select:focus {
   border-color: var(--md-primary);
   background-color: var(--md-surface-container);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-primary) 18%, transparent);
   outline: none;
 }
 
@@ -458,14 +410,29 @@ select:focus {
   border: 1px solid var(--md-outline-variant);
   border-radius: 24px;
 }
-/* ==================== M3 Sidebar, Toasts & Responsive Polish (Step 5) ==================== */
-.course-chip-sidebar {
-  border-radius: 16px;
-}
 
 #toastContainer > div {
   border-radius: 16px;
   box-shadow: 0 10px 28px color-mix(in srgb, #000000 22%, transparent);
+}
+
+/* ==================== Scrollbar & Responsive ==================== */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--md-outline) 45%, transparent);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--md-outline) 70%, transparent);
 }
 
 @media (max-width: 768px) {
@@ -473,46 +440,73 @@ select:focus {
     border-radius: 16px;
     padding: 12px;
   }
-}
-/* ==================== M3 Header & Progress Hero (Wide Academic Layout) ==================== */
-.m3-appbar {
-  background-color: color-mix(in srgb, var(--md-surface-container) 88%, transparent);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--md-outline-variant);
+
+  .m3-hero-card {
+    border-radius: 20px;
+    padding: 14px;
+  }
 }
 
-.m3-hero-card {
-  background-color: var(--md-surface-container);
-  border: 1px solid var(--md-outline-variant);
-  border-radius: 24px;
-  padding: 20px;
+/* ==================== Print & PDF Export ==================== */
+.print-only {
+  display: none;
 }
 
-.m3-kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-  gap: 12px;
-}
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
 
-.m3-kpi-grid .cat-card {
-  border-radius: 18px;
-  padding: 14px;
-  min-height: 92px;
-}
+  html,
+  body,
+  html.dark,
+  html.dark body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
 
-.m3-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-top: 14px;
-  border-top: 1px solid var(--md-outline-variant);
-}
+  .no-print {
+    display: none !important;
+  }
 
-.m3-toolbar-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  .print-only {
+    display: block !important;
+  }
+
+  .surface-card,
+  .surface-elevated,
+  .term-card,
+  .cat-card {
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+  }
+
+  .print-full {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .print-grid.has-summer-print {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+
+  .year-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 10px;
+  }
+
+  .text-muted {
+    color: #4b5563 !important;
+  }
 }
