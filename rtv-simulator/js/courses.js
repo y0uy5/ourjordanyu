@@ -34,21 +34,25 @@ window.RTV_DATA = {
 
   DEFAULT_COURSES: [
     // 1) متطلبات الجامعة الإجبارية (15 ساعة محتسبة: 5 مساقات × 3 س + SA 100 بـ 0 س)
-    { code: "HUM 121",   name: "مهارات الاتصال والتواصل (اللغة العربية)", hours: 3, category: "uni_req", prereqs: [], equiv: ["ع 101", "AL 101"], isOnline: false },
+    {
+      code: "HUM 121",   name: "مهارات الاتصال والتواصل (اللغة العربية)", hours: 3, category: "uni_req", prereqs: [],
+      prereqNote: "لازم تكون ناجح بالاستدراكي",
+      equiv: ["ع 101", "AL 101"], isOnline: false
+    },
     {
       code: "HUM 120",   name: "مهارات الاتصال والتواصل (اللغة الإنجليزية)", hours: 3, category: "uni_req", prereqs: [],
-      prereqNote: "في SIS: يتطلب EL 099 فقط للطلبة غير المجتازين لامتحان مستوى اللغة الإنجليزية (استدراكي)",
+      prereqNote: "لازم تكون ناجح بالاستدراكي",
       equiv: ["ل.ز 101", "EL 101"], isOnline: false
     },
-    { code: "HUM 124",   name: "التربية الوطنية", hours: 3, category: "uni_req", prereqs: [], equiv: ["س.ه 102", "PS 102"], isOnline: false },
-    { code: "HUM 146",   name: "مهارات القيادة والريادة والابتكار", hours: 3, category: "uni_req", prereqs: [], equiv: [], isOnline: false },
-    { code: "MILT 100A", name: "العلوم العسكرية والمواطنة", hours: 3, category: "uni_req", prereqs: [], equiv: ["ع.ع 100", "MILT 100"], isOnline: false },
+    { code: "HUM 124",   name: "التربية الوطنية", hours: 3, category: "uni_req", prereqs: [], equiv: ["س.ه 102", "PS 102"], isOnline: true },
+    { code: "HUM 146",   name: "مهارات القيادة والريادة والابتكار", hours: 3, category: "uni_req", prereqs: [], equiv: [], isOnline: true },
+    { code: "MILT 100A", name: "العلوم العسكرية والمواطنة", hours: 3, category: "uni_req", prereqs: [], equiv: ["ع.ع 100", "MILT 100"], isOnline: true },
     { code: "SA 100",    name: "الأخلاقيات والعمل التطوعي", hours: 0, category: "uni_req", prereqs: [], equiv: [], isOnline: false },
 
     // مساقات استدراكية (حسب امتحان المستوى – لا تُحسب ضمن 132 ساعة للتخرج)
-    { code: "AL 099",    name: "لغة عربية - استدراكي", hours: 3, category: "remedial", prereqs: [], equiv: ["ع 099"], isOnline: false, countsInTotal: false },
+    { code: "AL 099",    name: "لغة عربية - استدراكي", hours: 3, category: "remedial", prereqs: [], equiv: ["ع 099"], isOnline: true, countsInTotal: false },
     { code: "COMP 099",  name: "مهارات حاسوب - استدراكي", hours: 3, category: "remedial", prereqs: [], equiv: ["ع.ح 099", "ح 099"], isOnline: false, countsInTotal: false },
-    { code: "EL 099",    name: "مهارات لغة إنجليزية - استدراكي", hours: 3, category: "remedial", prereqs: [], equiv: ["ل.ز 099"], isOnline: false, countsInTotal: false },
+    { code: "EL 099",    name: "مهارات لغة إنجليزية - استدراكي", hours: 3, category: "remedial", prereqs: [], equiv: ["ل.ز 099"], isOnline: true, countsInTotal: false },
 
     // 2) متطلبات الجامعة الاختيارية (12 ساعة - 4 خانات عامة)
     { code: "UNI-E1", name: "متطلب جامعة اختياري (1)", hours: 3, category: "uni_elec", prereqs: [], isOnline: false },
@@ -59,7 +63,7 @@ window.RTV_DATA = {
     // 3) متطلبات الكلية الإجبارية (21 ساعة - 7 مساقات)
     { code: "JRN 101",  name: "مدخل في الاتصال", hours: 3, category: "col_req", prereqs: [], equiv: ["ص.ا 101", "ص.ح 101"], isOnline: false },
     { code: "JRN 102",  name: "مهارات إعلامية باللغة الإنجليزية", hours: 3, category: "col_req", prereqs: [], equiv: ["ص.ح 112"], isOnline: false },
-    { code: "SCI 108",  name: "مهارات حاسوب", hours: 3, category: "col_req", prereqs: [], equiv: ["ن.ح 100"], isOnline: false },
+    { code: "SCI 108",  name: "مهارات حاسوب", hours: 3, category: "col_req", prereqs: [], equiv: ["ن.ح 100"], isOnline: true },
     { code: "ARAB 216", name: "مهارات اللغة الإعلامية (لطلبة كلية الإعلام)", hours: 3, category: "col_req", prereqs: [], equiv: [], isOnline: false },
     { code: "RTV 201",  name: "نظريات إعلامية معاصرة", hours: 3, category: "col_req", prereqs: ["JRN 101"], equiv: ["ات 225"], isOnline: false },
     { code: "PRA 201",  name: "مدخل في البحث الإعلامي", hours: 3, category: "col_req", prereqs: ["JRN 101"], equiv: ["ع.ن 230"], isOnline: false },
@@ -116,7 +120,7 @@ window.RTV_DATA = {
     { code: "RTV 442",  name: "الحملات الإعلامية", hours: 3, category: "dept_elec", prereqs: ["RTV 341"], equiv: ["ات 424"], isOnline: false },
     { code: "RTV 451",  name: "الإعلام المتخصص للإذاعة والتلفزيون", hours: 3, category: "dept_elec", prereqs: ["RTV 341"], equiv: ["ات 421"], isOnline: false },
     { code: "RTV 452",  name: "الدراما الإذاعية والتلفزيونية", hours: 3, category: "dept_elec", prereqs: ["RTV 341"], equiv: ["ات 325"], isOnline: false },
-    { code: "JRN 211",  name: "الصحافة العربية والعالمية", hours: 3, category: "dept_elec", prereqs: [], equiv: ["ص.ح 215"], isOnline: false },
+    { code: "JRN 211",  name: "الصحافة العربية والعالمية", hours: 3, category: "dept_elec", prereqs: [], equiv: ["ص.ح 215"], isOnline: true },
     {
       code: "JRN 281",  name: "الصحافة الإلكترونية", hours: 3, category: "dept_elec", prereqs: ["JRN 141"],
       prereqNote: "في SIS: (RTV 211) أو (JRN 111) — وكلاهما مكافئ لـ JRN 141",
