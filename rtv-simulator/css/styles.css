@@ -324,3 +324,59 @@ html.dark .badge-online {
     color: #4b5563 !important;
   }
 }
+/* ==================== M3 Typography, Focus & Buttons ==================== */
+.m3-title {
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.m3-section-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.m3-btn-filled {
+  background-color: var(--md-primary);
+  color: var(--md-on-primary);
+  border-radius: 9999px;
+  font-weight: 700;
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+
+.m3-btn-filled:hover {
+  filter: brightness(1.06);
+}
+
+.m3-btn-tonal {
+  background-color: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  border-radius: 9999px;
+  font-weight: 700;
+  transition: filter 0.15s ease;
+}
+
+.m3-btn-tonal:hover {
+  filter: brightness(0.97);
+}
+
+.m3-btn-outlined {
+  background-color: transparent;
+  color: var(--md-on-surface);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.m3-btn-outlined:hover {
+  background-color: var(--md-surface-container-high);
+  border-color: var(--md-outline);
+}
+
+:where(button, [role="button"], input, select, textarea):focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+}
