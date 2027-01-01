@@ -474,3 +474,45 @@ select:focus {
     padding: 12px;
   }
 }
+/* ==================== M3 Header & Progress Hero (Wide Academic Layout) ==================== */
+.m3-appbar {
+  background-color: color-mix(in srgb, var(--md-surface-container) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+
+.m3-hero-card {
+  background-color: var(--md-surface-container);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 24px;
+  padding: 20px;
+}
+
+.m3-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+}
+
+.m3-kpi-grid .cat-card {
+  border-radius: 18px;
+  padding: 14px;
+  min-height: 92px;
+}
+
+.m3-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+.m3-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
