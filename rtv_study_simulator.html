@@ -36,6 +36,76 @@
 
   <!-- ملف التنسيق المنفصل (Material Design 3) -->
   <link rel="stylesheet" href="./rtv-simulator/css/styles.css" />
+
+  <!-- ضبط عرض بطاقات الفئات الثماني والحزم الاختيارية الطويلة دون قصّ -->
+  <style>
+    #categoryPills.m3-kpi-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.625rem;
+    }
+
+    #categoryPills .cat-card {
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    #categoryPills .cat-card > div:first-child,
+    #categoryPills .cat-card > div:first-child > div {
+      align-items: flex-start;
+    }
+
+    #categoryPills .cat-card > div:first-child .rounded-full {
+      margin-top: 0.35rem;
+    }
+
+    #categoryPills .cat-card .truncate {
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    @media (min-width: 640px) and (max-width: 1023px) {
+      #categoryPills.m3-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #categoryPills .cat-card[data-cat="uni_req"],
+      #categoryPills .cat-card:has(.cat-bar-uni_req),
+      #categoryPills .cat-card.is-wide,
+      #categoryPills .cat-card:has(.cat-bar-uni_elec_a),
+      #categoryPills .cat-card:has(.cat-bar-uni_elec_b),
+      #categoryPills .cat-card:has(.cat-bar-uni_elec_c) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      #categoryPills.m3-kpi-grid {
+        grid-template-columns: repeat(15, minmax(0, 1fr));
+      }
+      #categoryPills .cat-card {
+        grid-column: span 3;
+        order: 1;
+      }
+      #categoryPills .cat-card.is-wide,
+      #categoryPills .cat-card:has(.cat-bar-uni_elec_a),
+      #categoryPills .cat-card:has(.cat-bar-uni_elec_b),
+      #categoryPills .cat-card:has(.cat-bar-uni_elec_c) {
+        grid-column: span 5;
+        order: 2;
+      }
+    }
+
+    /* ألوان الأشرطة والحدود الجانبية لحزم الجامعة الاختيارية الثلاث */
+    .cat-bar-uni_elec_a { background-color: #a855f7; }
+    .cat-bar-uni_elec_b { background-color: #d946ef; }
+    .cat-bar-uni_elec_c { background-color: #8b5cf6; }
+    .cat-uni_elec_a { border-inline-start: 4px solid #a855f7; }
+    .cat-uni_elec_b { border-inline-start: 4px solid #d946ef; }
+    .cat-uni_elec_c { border-inline-start: 4px solid #8b5cf6; }
+  </style>
 </head>
 <body class="min-h-screen antialiased">
 
@@ -144,12 +214,12 @@
               <p class="text-xs text-muted mt-0.5">متابعة الساعات المنجزة مسبقاً والمخططة عبر الفصول الدراسية</p>
             </div>
             <div class="flex items-baseline gap-1.5">
-  <span dir="ltr" class="inline-flex items-baseline gap-1.5 code-badge leading-none">
-    <span id="totalHoursText" class="text-2xl sm:text-3xl font-extrabold text-brand">0</span>
-    <span class="text-base font-bold text-muted">/ 132</span>
-  </span>
-  <span class="text-xs font-semibold text-muted">ساعة</span>
-</div>
+              <span dir="ltr" class="inline-flex items-baseline gap-1.5 code-badge leading-none">
+                <span id="totalHoursText" class="text-2xl sm:text-3xl font-extrabold text-brand">0</span>
+                <span class="text-base font-bold text-muted">/ 132</span>
+              </span>
+              <span class="text-xs font-semibold text-muted">ساعة</span>
+            </div>
           </div>
 
           <div class="space-y-2.5">
@@ -199,7 +269,7 @@
         </div>
       </div>
 
-      <!-- بطاقات الفئات الست (Wide KPI Cards) -->
+      <!-- بطاقات الفئات الثماني (Wide KPI Cards) -->
       <div id="categoryPills" class="m3-kpi-grid"></div>
 
       <!-- صف الأدوات الثانوية -->
@@ -312,14 +382,17 @@
 
         <!-- الفلاتر -->
         <div class="space-y-2.5">
-          <select id="sidebarCatFilter" class="w-full text-xs font-semibold px-3 py-2">
+          <select id="sidebarCatFilter" class="w-full max-w-full min-w-0 text-xs font-semibold px-3 py-2">
             <option value="all">جميع الفئات</option>
             <option value="uni_req">متطلبات الجامعة الإجبارية</option>
-            <option value="uni_elec">متطلبات الجامعة الاختيارية</option>
+            <option value="uni_elec_a">جامعة اختيارية - حزمة مساقات العلوم الاجتماعية والاقتصادية - أ</option>
+            <option value="uni_elec_b">جامعة اختيارية - حزمة المساقات العلمية والتكنولوجية - ب</option>
+            <option value="uni_elec_c">جامعة اختيارية - حزمة مساقات العلوم الإنسانية - ج</option>
             <option value="col_req">متطلبات الكلية الإجبارية</option>
             <option value="col_elec">متطلبات الكلية الاختيارية</option>
             <option value="dept_req">متطلبات القسم الإجبارية</option>
             <option value="dept_elec">متطلبات القسم الاختيارية</option>
+            <option value="remedial">استدراكي (غير محسوب بالتخرج)</option>
           </select>
 
           <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer select-none px-1">
@@ -329,7 +402,7 @@
         </div>
 
         <p class="text-[11px] leading-relaxed px-3 py-2 rounded-2xl bg-[var(--md-surface-container-low)] border divider-line text-muted">
-          خانات الجامعة عامة بانتظار إضافة رموز الجامعة من SIS، ويشمل مجموعها مساقات الساعة الواحدة إن وجدت.
+          حزم الجامعة الاختيارية (أ، ب، ج) تُطرح أونلاين في الفصل الصيفي حصراً، والمساقات الاستدراكية غير محسوبة ضمن الـ 132 ساعة.
         </p>
 
         <!-- قائمة المواد -->
@@ -373,14 +446,17 @@
       <div class="px-5 py-3 border-b divider-line bg-[var(--md-surface-container-low)] flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2 flex-wrap flex-1 min-w-[200px]">
           <input id="priorSearch" type="text" placeholder="بحث..." class="text-xs px-3 py-2 flex-1 sm:flex-none sm:w-52 min-w-[140px]" />
-          <select id="priorCatFilter" class="text-xs font-semibold px-3 py-2">
+          <select id="priorCatFilter" class="text-xs font-semibold px-3 py-2 w-full sm:w-auto sm:max-w-[280px] min-w-0">
             <option value="all">كل الفئات</option>
-            <option value="uni_req">جامعة إجباري</option>
-            <option value="uni_elec">جامعة اختياري</option>
-            <option value="col_req">كلية إجباري</option>
-            <option value="col_elec">كلية اختياري</option>
-            <option value="dept_req">قسم إجباري</option>
-            <option value="dept_elec">قسم اختياري</option>
+            <option value="uni_req">الجامعة إجباري</option>
+            <option value="uni_elec_a">جامعة اختيارية - حزمة مساقات العلوم الاجتماعية والاقتصادية - أ</option>
+            <option value="uni_elec_b">جامعة اختيارية - حزمة المساقات العلمية والتكنولوجية - ب</option>
+            <option value="uni_elec_c">جامعة اختيارية - حزمة مساقات العلوم الإنسانية - ج</option>
+            <option value="col_req">الكلية إجباري</option>
+            <option value="col_elec">الكلية اختياري</option>
+            <option value="dept_req">القسم إجباري</option>
+            <option value="dept_elec">القسم اختياري</option>
+            <option value="remedial">استدراكي (غير محسوب بالتخرج)</option>
           </select>
         </div>
         <div class="flex items-center gap-2 text-xs font-bold flex-wrap">
@@ -448,7 +524,7 @@
       <div class="px-5 py-4 border-b divider-line flex items-center justify-between gap-3">
         <div>
           <h3 id="modalOnlineTitle" class="text-base font-extrabold">مراجعة المواد وحالة الأونلاين</h3>
-          <p class="text-xs text-muted mt-0.5">الوضع الافتراضي يحدد <span class="code-badge font-bold">RTV 242</span> و<span class="code-badge font-bold">RTV 321</span> و<span class="code-badge font-bold">RTV 421</span> كأونلاين. يمكنك تعديل أي مادة هنا.</p>
+          <p class="text-xs text-muted mt-0.5">الوضع الافتراضي يحدد <span class="code-badge font-bold">RTV 242</span> و<span class="code-badge font-bold">RTV 321</span> و<span class="code-badge font-bold">RTV 421</span> وحزم الجامعة الاختيارية (أ، ب، ج) كأونلاين. يمكنك تعديل أي مادة هنا.</p>
         </div>
         <button type="button" data-close="modalOnline" aria-label="إغلاق" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 text-muted transition shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
