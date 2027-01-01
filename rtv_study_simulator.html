@@ -470,21 +470,25 @@
         </button>
       </div>
       <div class="p-5 space-y-5 text-sm">
-        <div class="space-y-2">
+<div class="space-y-2">
           <label for="inputRegularCap" class="flex items-center justify-between font-bold text-xs sm:text-sm">
             <span>سقف ساعات الفصل العادي (الأول/الثاني)</span>
             <span id="valRegularCap" class="badge-brand px-2.5 py-0.5 rounded-full text-xs code-badge">18</span>
           </label>
-          <input id="inputRegularCap" type="range" min="12" max="21" step="1" class="w-full accent-[var(--md-primary)]" />
-          <div class="flex justify-between text-[11px] text-muted code-badge"><span>12</span><span>15</span><span>18</span><span>21</span></div>
+          <div dir="ltr" class="space-y-1.5">
+            <input id="inputRegularCap" type="range" min="12" max="21" step="1" class="w-full accent-[var(--md-primary)]" />
+            <div class="flex justify-between text-[11px] text-muted code-badge"><span>12</span><span>15</span><span>18</span><span>21</span></div>
+          </div>
         </div>
         <div class="space-y-2">
           <label for="inputSummerCap" class="flex items-center justify-between font-bold text-xs sm:text-sm">
             <span>سقف ساعات الفصل الصيفي</span>
             <span id="valSummerCap" class="badge-amber px-2.5 py-0.5 rounded-full text-xs code-badge">9</span>
           </label>
-          <input id="inputSummerCap" type="range" min="6" max="12" step="1" class="w-full accent-[var(--md-tertiary)]" />
-          <div class="flex justify-between text-[11px] text-muted code-badge"><span>6</span><span>9</span><span>12</span></div>
+          <div dir="ltr" class="space-y-1.5">
+            <input id="inputSummerCap" type="range" min="6" max="12" step="1" class="w-full accent-[var(--md-tertiary)]" />
+            <div class="flex justify-between text-[11px] text-muted code-badge"><span>6</span><span>9</span><span>12</span></div>
+          </div>
         </div>
         <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-[var(--md-surface-container-low)] border divider-line cursor-pointer">
           <input id="inputStrictCap" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-[var(--md-primary)]" />
