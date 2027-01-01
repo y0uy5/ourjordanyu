@@ -3,7 +3,8 @@
    ==========================================================================
    هذا هو الملف الوحيد الذي تحتاجه عند تعديل:
    - رموز وأسماء مواد الجامعة (UNI-M1..M5 و UNI-E1..E4)
-   - المتطلبات السابقة (prereqs)
+   - المتطلبات السابقة (prereqs) وملاحظات المتطلبات (prereqNote)
+   - المساقات المكافئة القديمة (equiv)
    - حالة الأونلاين الافتراضية (isOnline: true / false)
    - شروط التدريب الميداني RTV 322 (summerOnly / minPriorHours / onlyOnlineCoReq)
    - توزيع الخطة الاسترشادية (PRESET_PLAN)
@@ -60,34 +61,39 @@ window.RTV_DATA = {
     { code: "PRA 313",  name: "العلاقات العامة الرقمية", hours: 3, category: "col_elec", prereqs: [], isOnline: false },
     { code: "STAT 108", name: "مدخل إلى الإحصاء (لطلبة كلية الإعلام)", hours: 3, category: "col_elec", prereqs: [], isOnline: false },
 
-    // 5) متطلبات القسم الإجبارية (66 ساعة - 21 مساقاً)
-    { code: "JRN 141", name: "مبادئ التحرير", hours: 3, category: "dept_req", prereqs: [], isOnline: false },
-    { code: "PRA 112", name: "مبادئ العلاقات العامة", hours: 3, category: "dept_req", prereqs: [], isOnline: false },
-    { code: "RTV 111", name: "مبادئ الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: [], isOnline: false },
-    { code: "RTV 121", name: "التصوير التلفزيوني والإضاءة", hours: 3, category: "dept_req", prereqs: ["RTV 111"], isOnline: false },
-    { code: "RTV 122", name: "المونتاج الإلكتروني والتسجيل الصوتي", hours: 3, category: "dept_req", prereqs: ["RTV 121"], isOnline: false },
-    { code: "RTV 123", name: "فن الإلقاء الإذاعي والتلفزيوني", hours: 3, category: "dept_req", prereqs: ["RTV 111"], isOnline: false },
-    { code: "RTV 131", name: "الكتابة والتحرير في الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: ["RTV 111"], isOnline: false },
-    { code: "RTV 231", name: "فن المقابلة في الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: ["RTV 122"], isOnline: false },
-    { code: "RTV 232", name: "الخبر الإذاعي والتلفزيوني", hours: 3, category: "dept_req", prereqs: ["JRN 141", "RTV 121", "RTV 122"], isOnline: false },
-    { code: "RTV 241", name: "الإعلان الإذاعي والتلفزيوني", hours: 3, category: "dept_req", prereqs: [], isOnline: false },
-    { code: "RTV 242", name: "إعلام متعدد الوسائط", hours: 3, category: "dept_req", prereqs: ["RTV 122"], isOnline: true },
-    { code: "RTV 321", name: "ترجمة إعلامية باللغة الإنجليزية", hours: 3, category: "dept_req", prereqs: [], isOnline: true },
+    // 5) متطلبات القسم الإجبارية (66 ساعة - 21 مساقاً، مطابقة لسحب SIS)
+    { code: "JRN 141", name: "مبادئ التحرير الصحفي", hours: 3, category: "dept_req", prereqs: [], equiv: ["RTV 211", "JRN 111", "ص.ح 110"], isOnline: false },
+    { code: "PRA 112", name: "مبادئ العلاقات العامة", hours: 3, category: "dept_req", prereqs: [], equiv: ["PRA 111"], isOnline: false },
+    { code: "RTV 111", name: "مبادئ الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: [], equiv: ["ات 120"], isOnline: false },
+    { code: "RTV 121", name: "التصوير التلفزيوني والإضاءة", hours: 3, category: "dept_req", prereqs: ["RTV 111"], equiv: ["ات 122"], isOnline: false },
+    { code: "RTV 122", name: "المونتاج الإلكتروني والتسجيل الصوتي", hours: 3, category: "dept_req", prereqs: ["RTV 121"], equiv: [], isOnline: false },
+    { code: "RTV 123", name: "فن الإلقاء الإذاعي والتلفزيوني", hours: 3, category: "dept_req", prereqs: ["RTV 111"], equiv: ["ات 124"], isOnline: false },
+    { code: "RTV 131", name: "الكتابة والتحرير في الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: ["RTV 111"], equiv: ["ات 123"], isOnline: false },
+    { code: "RTV 231", name: "فن المقابلة في الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: ["RTV 122"], equiv: ["ات 322"], isOnline: false },
+    {
+      code: "RTV 232", name: "الخبر الإذاعي والتلفزيوني", hours: 3, category: "dept_req",
+      prereqs: ["JRN 141", "RTV 121", "RTV 122"],
+      prereqNote: "في SIS: (RTV 211 و RTV 121 و RTV 122) أو (JRN 111 و RTV 121 و RTV 122) — وكلاهما مكافئ لـ JRN 141",
+      equiv: ["ات 221"], isOnline: false
+    },
+    { code: "RTV 241", name: "الإعلان الإذاعي والتلفزيوني", hours: 3, category: "dept_req", prereqs: [], equiv: ["ات 222"], isOnline: false },
+    { code: "RTV 242", name: "إعلام متعدد الوسائط", hours: 3, category: "dept_req", prereqs: ["RTV 122"], equiv: ["ات 224"], isOnline: true },
+    { code: "RTV 321", name: "ترجمة إعلامية باللغة الإنجليزية", hours: 3, category: "dept_req", prereqs: [], equiv: ["ات 327"], isOnline: true },
 
     // شروط التدريب الميداني: صيفي حصراً + 80 ساعة منجزة قبله + مواد أونلاين فقط معه
     {
-      code: "RTV 322", name: "تدريب ميداني", hours: 6, category: "dept_req", prereqs: [], isOnline: false,
+      code: "RTV 322", name: "تدريب ميداني", hours: 6, category: "dept_req", prereqs: [], equiv: ["ات 399"], isOnline: false,
       summerOnly: true, minPriorHours: 80, onlyOnlineCoReq: true
     },
 
-    { code: "RTV 330", name: "إعداد وإنتاج البرامج الإذاعية", hours: 3, category: "dept_req", prereqs: ["RTV 122"], isOnline: false },
-    { code: "RTV 332", name: "إعداد وإنتاج البرامج التلفزيونية", hours: 3, category: "dept_req", prereqs: ["RTV 122"], isOnline: false },
-    { code: "RTV 341", name: "الإخراج الإذاعي والتلفزيوني", hours: 3, category: "dept_req", prereqs: ["RTV 122"], isOnline: false },
-    { code: "RTV 421", name: "إدارة المؤسسات الإذاعية والتلفزيونية", hours: 3, category: "dept_req", prereqs: ["RTV 111"], isOnline: true },
-    { code: "RTV 422", name: "بحوث تطبيقية في الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: ["PRA 201"], isOnline: false },
-    { code: "RTV 431", name: "مشروع تخرج", hours: 3, category: "dept_req", prereqs: [], isOnline: false },
-    { code: "RTV 441", name: "الفيلم الوثائقي", hours: 3, category: "dept_req", prereqs: ["RTV 341"], isOnline: false },
-    { code: "RTV 443", name: "الصحافة الاستقصائية في الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: ["RTV 341"], isOnline: false },
+    { code: "RTV 330", name: "إعداد وإنتاج البرامج الإذاعية", hours: 3, category: "dept_req", prereqs: ["RTV 122"], equiv: ["RTV 331"], isOnline: false },
+    { code: "RTV 332", name: "إعداد وإنتاج البرامج التلفزيونية", hours: 3, category: "dept_req", prereqs: ["RTV 122"], equiv: ["RTV 212"], isOnline: false },
+    { code: "RTV 341", name: "الإخراج الإذاعي والتلفزيوني", hours: 3, category: "dept_req", prereqs: ["RTV 122"], equiv: ["ات 324"], isOnline: false },
+    { code: "RTV 421", name: "إدارة المؤسسات الإذاعية والتلفزيونية", hours: 3, category: "dept_req", prereqs: ["RTV 111"], equiv: ["ات 422"], isOnline: true },
+    { code: "RTV 422", name: "بحوث تطبيقية في الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: ["PRA 201"], equiv: [], isOnline: false },
+    { code: "RTV 431", name: "مشروع تخرج", hours: 3, category: "dept_req", prereqs: [], equiv: ["ات 499"], isOnline: false },
+    { code: "RTV 441", name: "الفيلم الوثائقي", hours: 3, category: "dept_req", prereqs: ["RTV 341"], equiv: ["ات 423"], isOnline: false },
+    { code: "RTV 443", name: "الصحافة الاستقصائية في الإذاعة والتلفزيون", hours: 3, category: "dept_req", prereqs: ["RTV 341"], equiv: [], isOnline: false },
 
     // 6) متطلبات القسم الاختيارية (15 ساعة - 5 مساقات من 12)
     { code: "RTV 245",  name: "التصميم الرقمي للهويات المرئية", hours: 3, category: "dept_elec", prereqs: ["RTV 122"], isOnline: false },
