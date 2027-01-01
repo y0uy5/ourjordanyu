@@ -146,7 +146,56 @@
       }
     }
   }
+for (const code of Object.keys(state.onlineOverrides)) {
+      if (LEGACY_UNI_ELEC_CODES.has(code) || !isValid(code)) {
+        delete state.onlineOverrides[code];
+      }
+    }
+  }
 
+  const PLACEMENT_RULES = {
+    "HUM 121": { key: "arabic",   label: "اللغة العربية",    remedial: "AL 099" },
+    "HUM 120": { key: "english",  label: "اللغة الإنجليزية", remedial: "EL 099" },
+    "SCI 108": { key: "computer", label: "مهارات الحاسوب",   remedial: "COMP 099" },
+  };
+
+  function getExemptRemedialCodes() {
+    const exempt = new Set();
+    for (const info of Object.values(PLACEMENT_RULES)) {
+      if (state.placementPassed && state.placementPassed[info.key]) {
+        exempt.add(info.remedial);
+      }
+    }
+    return exempt;
+  }
+
+  function applyPlacementExemption() {
+    const exempt = getExemptRemedialCodes();
+    if (exempt.size === 0) return;
+    state.priorCompleted = state.priorCompleted.filter((c) => !exempt.has(c));
+    for (const tid of Object.keys(state.terms)) {
+      if (Array.isArray(state.terms[tid])) {
+        state.terms[tid] = state.terms[tid].filter((c) => !exempt.has(c));
+      }
+    }
+  }
+
+  function isPlacementOrRemedialSatisfied(code, targetTermId = null) {
+    const rule = PLACEMENT_RULES[code];
+    if (!rule) return true;
+    if (state.placementPassed && state.placementPassed[rule.key]) return true;
+    if (state.priorCompleted.includes(rule.remedial)) return true;
+
+    if (targetTermId) {
+      const ordered = getOrderedTerms();
+      const targetIdx = ordered.findIndex((t) => t.id === targetTermId);
+      const remLoc = getCourseLocation(rule.remedial);
+      if (remLoc && remLoc.type === "term" && remLoc.index < targetIdx) return true;
+    }
+    return false;
+  }
+
+  function getTermById(id) {
   function getTermById(id) {
     return getOrderedTerms().find((t) => t.id === id) || null;
   }
