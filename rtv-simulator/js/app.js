@@ -264,7 +264,7 @@
     return getAllCourses().filter((c) => !used.has(c.code));
   }
 
-  $1
+  
   function fixUiLayout() {
     const totalEl = document.getElementById("totalHoursText");
     const splitEl = document.getElementById("totalSplitText");
@@ -370,7 +370,7 @@
       return { ok: false, reason: `المساق موجود بالفعل في ${getTermById(loc.termId)?.label || loc.termId}.` };
     }
 
-    $1 
+     
     if (isUniElec(course.category)) {
       const bundleCheck = checkUniElecPlacement(course.category, code);
       if (!bundleCheck.ok) return bundleCheck;
