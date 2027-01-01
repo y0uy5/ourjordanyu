@@ -18,8 +18,8 @@
   const DEFAULT_SUMMER_ENABLED = { 1: false, 2: false, 3: true, 4: false, 5: false };
 
   // ==================== حالة التطبيق ====================
-  let state = {
-    darkMode: true,
+  darkMode: false,
+    lightDefaultV2: true,
     maxYears: 4,
     summerEnabled: { ...DEFAULT_SUMMER_ENABLED },
     terms: {},
