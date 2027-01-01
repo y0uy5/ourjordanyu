@@ -6,6 +6,12 @@ window.RTV_DATA = {
   TOTAL_REQUIRED_HOURS: 132,
   STORAGE_KEY: "yu_rtv_study_simulator_v1",
 
+  UNI_ELEC_CATEGORIES: ["uni_elec_a", "uni_elec_b", "uni_elec_c"],
+  UNI_ELEC_TOTAL_HOURS: 12,
+  UNI_ELEC_TOTAL_COURSES: 4,
+  UNI_ELEC_MIN_PER_BUNDLE: 1,
+  UNI_ELEC_MAX_PER_BUNDLE: 2,
+
   YEAR_NAMES: {
     1: "السنة الأولى",
     2: "السنة الثانية",
@@ -16,9 +22,9 @@ window.RTV_DATA = {
 
   CATEGORY_META: {
     uni_req:    { label: "الجامعة إجباري", reqHours: 15, maxCourses: 6, dot: "bg-indigo-500" },
-    uni_elec_a: { label: "جامعة اختيارية - حزمة مساقات العلوم الاجتماعية والاقتصادية - أ", reqHours: 3, maxCourses: 1, dot: "bg-purple-500" },
-    uni_elec_b: { label: "جامعة اختيارية - حزمة المساقات العلمية والتكنولوجية - ب", reqHours: 3, maxCourses: 1, dot: "bg-fuchsia-500" },
-    uni_elec_c: { label: "جامعة اختيارية - حزمة مساقات العلوم الإنسانية - ج", reqHours: 6, maxCourses: 2, dot: "bg-violet-500" },
+    uni_elec_a: { label: "جامعة اختيارية - حزمة مساقات العلوم الاجتماعية والاقتصادية - أ", reqHours: 3, maxCourses: 2, isUniElecBundle: true, dot: "bg-purple-500" },
+    uni_elec_b: { label: "جامعة اختيارية - حزمة المساقات العلمية والتكنولوجية - ب", reqHours: 3, maxCourses: 2, isUniElecBundle: true, dot: "bg-fuchsia-500" },
+    uni_elec_c: { label: "جامعة اختيارية - حزمة مساقات العلوم الإنسانية - ج", reqHours: 3, maxCourses: 2, isUniElecBundle: true, dot: "bg-violet-500" },
     col_req:    { label: "الكلية إجباري", reqHours: 21, maxCourses: 7, dot: "bg-sky-500" },
     col_elec:   { label: "الكلية اختياري", reqHours: 3, maxCourses: 1, dot: "bg-teal-500" },
     dept_req:   { label: "القسم إجباري", reqHours: 66, maxCourses: 21, dot: "bg-emerald-500" },
@@ -46,40 +52,44 @@ window.RTV_DATA = {
     { code: "COMP 099", name: "مهارات حاسوب - استدراكي", hours: 3, category: "remedial", prereqs: [], equiv: ["ع.ح 099", "ح 099"], isOnline: false, countsInTotal: false },
     { code: "EL 099",   name: "مهارات لغة إنجليزية - استدراكي", hours: 3, category: "remedial", prereqs: [], equiv: ["ل.ز 099"], isOnline: true, countsInTotal: false },
 
-    // 2أ) جامعة اختيارية - حزمة مساقات العلوم الاجتماعية والاقتصادية - أ (3 ساعات – مساق واحد، صيفي + أونلاين حصراً)
-    { code: "HUM 102", name: "المواطنة والانتماء", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "HUM 103", name: "الإسلام فكر وحضارة", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "HUM 108", name: "مهارات التفكير", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "HUM 111", name: "تاريخ القدس", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "HUM 112", name: "مقدمة في جغرافية الأردن", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "HUM 114", name: "الحاكمية الرشيدة والنزاهة", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "HUM 116", name: "كتابات الأردن القديمة", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "HUM 122", name: "الاقتصاد والمجتمع", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "SCI 103", name: "اللياقة البدنية للجميع (نظري)", hours: 3, category: "uni_elec_a", prereqs: [], equiv: ["ت.ر 100ا"], isOnline: true, summerOnly: true },
-    { code: "SCI 104", name: "مهارات التواصل الفعال", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "SCI 106", name: "الإدارة وتنمية المجتمع", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
+    // 2) متطلبات الجامعة الاختيارية (12 ساعة / 4 مساقات عبر الحزم الثلاث:
+    //    مساق واحد على الأقل من كل حزمة + مساق رابع إضافي من أي حزمة)
+    //    تُطرح بكل الفصول: وجاهية بالفصول العادية، وأونلاين بالفصل الصيفي
 
-    // 2ب) جامعة اختيارية - حزمة المساقات العلمية والتكنولوجية - ب (3 ساعات – مساق واحد، صيفي + أونلاين حصراً)
-    { code: "SCI 109", name: "الثقافة الرقمية", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "SCI 101", name: "البيئة والصحة العامة", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "SCI 102", name: "تكنولوجيا المعلومات والمجتمع", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "SCI 105", name: "الطاقة المتجددة", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "SCI 107", name: "البحث العلمي", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "SCI 110", name: "التنمية والبيئة", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "SCI 111", name: "مبادئ الوبائيات والمناعة المجتمعية", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
+    // 2أ) جامعة اختيارية - حزمة مساقات العلوم الاجتماعية والاقتصادية - أ
+    { code: "HUM 102", name: "المواطنة والانتماء", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "HUM 103", name: "الإسلام فكر وحضارة", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "HUM 108", name: "مهارات التفكير", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "HUM 111", name: "تاريخ القدس", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "HUM 112", name: "مقدمة في جغرافية الأردن", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "HUM 114", name: "الحاكمية الرشيدة والنزاهة", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "HUM 116", name: "كتابات الأردن القديمة", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "HUM 122", name: "الاقتصاد والمجتمع", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "SCI 103", name: "اللياقة البدنية للجميع (نظري)", hours: 3, category: "uni_elec_a", prereqs: [], equiv: ["ت.ر 100ا"], isOnline: false, onlineInSummer: true },
+    { code: "SCI 104", name: "مهارات التواصل الفعال", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "SCI 106", name: "الإدارة وتنمية المجتمع", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
 
-    // 2ج) جامعة اختيارية - حزمة مساقات العلوم الإنسانية - ج (6 ساعات – مساقان، صيفي + أونلاين حصراً)
-    { code: "HUM 115", name: "التربية القانونية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "HUM 145", name: "السلامة المرورية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "HUM 101", name: "الثقافة الإعلامية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: ["ص.ح 100"], isOnline: true, summerOnly: true },
-    { code: "HUM 104", name: "الفن والسلوك", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "HUM 105", name: "إسهام الأردن في الحضارة الإنسانية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: ["اث 100"], isOnline: true, summerOnly: true },
-    { code: "HUM 106", name: "مقدمة في دراسة الثقافات الإنسانية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "HUM 107", name: "حقوق الإنسان", hours: 3, category: "uni_elec_c", prereqs: [], equiv: ["ح.ق 101"], isOnline: true, summerOnly: true },
-    { code: "HUM 109", name: "النظم الإسلامية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "HUM 110", name: "الثقافة السياحية والفندقية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "HUM 113", name: "الفكر التربوي الإسلامي", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
-    { code: "HUM 123", name: "الفنون الأدائية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
+    // 2ب) جامعة اختيارية - حزمة المساقات العلمية والتكنولوجية - ب
+    { code: "SCI 109", name: "الثقافة الرقمية", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "SCI 101", name: "البيئة والصحة العامة", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "SCI 102", name: "تكنولوجيا المعلومات والمجتمع", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "SCI 105", name: "الطاقة المتجددة", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "SCI 107", name: "البحث العلمي", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "SCI 110", name: "التنمية والبيئة", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "SCI 111", name: "مبادئ الوبائيات والمناعة المجتمعية", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+
+    // 2ج) جامعة اختيارية - حزمة مساقات العلوم الإنسانية - ج
+    { code: "HUM 115", name: "التربية القانونية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "HUM 145", name: "السلامة المرورية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "HUM 101", name: "الثقافة الإعلامية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: ["ص.ح 100"], isOnline: false, onlineInSummer: true },
+    { code: "HUM 104", name: "الفن والسلوك", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "HUM 105", name: "إسهام الأردن في الحضارة الإنسانية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: ["اث 100"], isOnline: false, onlineInSummer: true },
+    { code: "HUM 106", name: "مقدمة في دراسة الثقافات الإنسانية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "HUM 107", name: "حقوق الإنسان", hours: 3, category: "uni_elec_c", prereqs: [], equiv: ["ح.ق 101"], isOnline: false, onlineInSummer: true },
+    { code: "HUM 109", name: "النظم الإسلامية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "HUM 110", name: "الثقافة السياحية والفندقية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "HUM 113", name: "الفكر التربوي الإسلامي", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
+    { code: "HUM 123", name: "الفنون الأدائية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: false, onlineInSummer: true },
 
     // 3) متطلبات الكلية الإجبارية (21 ساعة - 7 مساقات)
     { code: "JRN 101",  name: "مدخل في الاتصال", hours: 3, category: "col_req", prereqs: [], equiv: ["ص.ا 101", "ص.ح 101"], isOnline: false },
@@ -149,17 +159,16 @@ window.RTV_DATA = {
     { code: "TOUR 232", name: "مهارات الاتصال السياحي", hours: 3, category: "dept_elec", prereqs: [], equiv: ["اس 110"], isOnline: false },
   ],
 
-  // توزيع الخطة الاسترشادية الكاملة (132 ساعة) — حزم الجامعة الاختيارية في الصيفي
+  // توزيع الخطة الاسترشادية الكاملة (132 ساعة) بدون تجاوز سقف أي فصل (عادي <= 18، صيفي <= 9)
   PRESET_PLAN: {
     Y1S1: ["JRN 101", "JRN 102", "RTV 111", "HUM 121", "HUM 120", "SA 100"],
     Y1S2: ["JRN 141", "PRA 112", "SCI 108", "RTV 121", "HUM 124", "HUM 146"],
     Y2S1: ["ARAB 216", "RTV 122", "RTV 123", "RTV 101", "MILT 100A"],
     Y2S2: ["RTV 201", "PRA 201", "JRN 411", "RTV 131", "RTV 231"],
     Y3S1: ["RTV 232", "RTV 241", "RTV 330", "RTV 332", "RTV 341"],
-    Y3S2: ["RTV 422", "RTV 441", "RTV 245", "RTV 251"],
+    Y3S2: ["RTV 422", "RTV 441", "RTV 245", "RTV 251", "HUM 102"],
     Y3SU: ["RTV 322", "RTV 242"],
-    Y4S1: ["RTV 321", "RTV 421", "RTV 442", "RTV 451"],
-    Y4S2: ["RTV 443", "RTV 431", "RTV 452"],
-    Y4SU: ["HUM 102", "SCI 109", "HUM 115", "HUM 145"],
+    Y4S1: ["RTV 321", "RTV 421", "RTV 442", "RTV 451", "SCI 109"],
+    Y4S2: ["RTV 443", "RTV 431", "RTV 452", "HUM 115", "HUM 145"],
   },
 };
