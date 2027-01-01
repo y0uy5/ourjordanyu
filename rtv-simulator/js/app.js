@@ -1,4 +1,7 @@
-
+/* ==========================================================================
+   منطق التشغيل والتفاعل – محاكي الخطة الدراسية (الإذاعة والتلفزيون)
+   لا حاجة لتعديل هذا الملف عند تغيير أسماء أو شروط المواد؛ عدّل courses.js فقط
+   ========================================================================== */
 
 (function () {
   "use strict";
@@ -21,7 +24,7 @@
   const FIXED_CAPPED_CATEGORIES = ["col_elec", "dept_elec"];
   const LEGACY_UNI_ELEC_CODES = new Set(["UNI-E1", "UNI-E2", "UNI-E3", "UNI-E4"]);
 
-  
+  // ==================== حالة التطبيق ====================
   let state = {
     darkMode: false,
     lightDefaultV2: true,
@@ -39,9 +42,9 @@
     startTermId: "Y1S1",
   };
 
-  let draggedInfo = null;  
+  let draggedInfo = null; // { code, fromTermId | null }
 
-   
+  // ==================== دوال مساعدة ====================
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -264,7 +267,7 @@
     return getAllCourses().filter((c) => !used.has(c.code));
   }
 
-  
+  // ==================== ضبط تنسيق الواجهة تلقائياً ====================
   function fixUiLayout() {
     const totalEl = document.getElementById("totalHoursText");
     const splitEl = document.getElementById("totalSplitText");
@@ -350,6 +353,7 @@
     });
   }
 
+  // ==================== محرك التحقق من القوانين والمتطلبات ====================
   function checkCanPlaceCourse(code, targetTermId, options = { ignoreCurrentLocation: false, ignoreCap: false }) {
     const course = getCourse(code);
     const term = getTermById(targetTermId);
@@ -370,12 +374,13 @@
       return { ok: false, reason: `المساق موجود بالفعل في ${getTermById(loc.termId)?.label || loc.termId}.` };
     }
 
-     
+    // قواعد حزم الجامعة الاختيارية (12 ساعة: مساق واحد على الأقل من كل حزمة + الرابع من أي حزمة)
     if (isUniElec(course.category)) {
       const bundleCheck = checkUniElecPlacement(course.category, code);
       if (!bundleCheck.ok) return bundleCheck;
     }
 
+    // سقف المواد الاختيارية الثابت (الكلية والقسم)
     const catMeta = CATEGORY_META[course.category];
     if (FIXED_CAPPED_CATEGORIES.includes(course.category)) {
       const currentCount = countUsedInCategory(course.category, code);
@@ -387,6 +392,7 @@
       }
     }
 
+    // المتطلبات السابقة
     const missingPrereqs = [];
     for (const p of course.prereqs) {
       if (state.priorCompleted.includes(p)) continue;
@@ -399,6 +405,7 @@
       return { ok: false, reason: `يتطلب إنجاز (${missingPrereqs.join("، ")}) في فصل سابق.` };
     }
 
+    // شروط الفصل الصيفي الحصري (التدريب الميداني)
     if (course.summerOnly && term.type !== "summer") {
       return { ok: false, reason: `${course.code} يُطرح في الفصل الصيفي حصراً.` };
     }
@@ -494,6 +501,7 @@
       });
     });
 
+    // التحقق الشامل من توزيع حزم الجامعة الاختيارية (في حال وجود بيانات قديمة محفوظة)
     const uniCounts = getUniElecCounts();
     const uniTotal = UNI_ELEC_CATEGORIES.reduce((s, cat) => s + uniCounts[cat], 0);
     const uniMinNeeded = UNI_ELEC_CATEGORIES.reduce(
@@ -525,6 +533,7 @@
     return { errors, errorMap };
   }
 
+  // ==================== الحفظ المحلي والثيم ====================
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -598,6 +607,7 @@
     }
   }
 
+  // ==================== الإشعارات ====================
   function showToast(message, type = "error") {
     const container = document.getElementById("toastContainer");
     const colors = {
@@ -617,6 +627,7 @@
     }, 3600);
   }
 
+  // ==================== إجراءات الخطة ====================
   function addCourseToTerm(code, termId) {
     const check = checkCanPlaceCourse(code, termId);
     if (!check.ok) {
@@ -745,6 +756,7 @@
     if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
+  // ==================== العرض والتحديث ====================
   function renderAll() {
     const validation = validateFullPlan();
     renderDashboard(validation);
@@ -806,6 +818,7 @@
       }
     });
 
+    // 1) البطاقات الخمس الرئيسية
     const standardOrder = ["uni_req", "col_req", "col_elec", "dept_req", "dept_elec"];
     const standardHtml = standardOrder
       .map((catKey) => {
@@ -834,6 +847,7 @@
       })
       .join("");
 
+    // 2) بطاقة الجامعة الاختيارية الموحّدة (12 ساعة عبر 3 حزم)
     const uniTotalHrs = UNI_ELEC_CATEGORIES.reduce((s, cat) => s + (hoursByCat[cat] || 0), 0);
     const allBundlesCovered = UNI_ELEC_CATEGORIES.every((cat) => (hoursByCat[cat] || 0) >= 3);
     const uniDone = uniTotalHrs === UNI_ELEC_TOTAL_HOURS && allBundlesCovered;
@@ -1264,6 +1278,7 @@
     `;
   }
 
+  // ==================== إبراز سلسلة المتطلبات عند التمرير ====================
   function applyChainHighlight(code) {
     const course = getCourse(code);
     if (!course) return;
@@ -1286,6 +1301,7 @@
     });
   }
 
+  // ==================== النوافذ المنبثقة ====================
   function openModal(id) {
     const m = document.getElementById(id);
     if (!m) return;
@@ -1526,6 +1542,7 @@
     });
   }
 
+  // ==================== التشغيل وربط الأحداث ====================
   function init() {
     loadState();
     fixUiLayout();
