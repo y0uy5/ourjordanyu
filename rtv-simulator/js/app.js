@@ -1,5 +1,3 @@
-
-
 (function () {
   "use strict";
 
@@ -38,7 +36,7 @@
     startTermId: "Y1S1",
   };
 
-  let draggedInfo = null; // { code, fromTermId | null }
+  let draggedInfo = null;
 
   function escapeHtml(str) {
     return String(str)
@@ -242,8 +240,21 @@
       };
     }
 
+    const nextTargetCount = targetCount + 1;
+    if (nextTargetCount >= UNI_ELEC_MAX_PER_BUNDLE) {
+      const otherBundlesAtMax = UNI_ELEC_CATEGORIES.filter(
+        (cat) => cat !== targetCategory && (counts[cat] || 0) >= UNI_ELEC_MAX_PER_BUNDLE
+      ).length;
+      if (otherBundlesAtMax > 0) {
+        return {
+          ok: false,
+          reason: "يُسمح بحزمة واحدة فقط أن تصل إلى 6 ساعات (مساقين)؛ الحزم الأخرى حدها مساق واحد (3 ساعات).",
+        };
+      }
+    }
+
     const projectedMinNeeded = UNI_ELEC_CATEGORIES.reduce((sum, cat) => {
-      const c = cat === targetCategory ? targetCount + 1 : counts[cat];
+      const c = cat === targetCategory ? nextTargetCount : counts[cat];
       return sum + Math.max(UNI_ELEC_MIN_PER_BUNDLE, c);
     }, 0);
 
@@ -492,11 +503,22 @@
 
     const uniCounts = getUniElecCounts();
     const uniTotal = UNI_ELEC_CATEGORIES.reduce((s, cat) => s + uniCounts[cat], 0);
+    const bundlesAtMax = UNI_ELEC_CATEGORIES.filter(
+      (cat) => uniCounts[cat] >= UNI_ELEC_MAX_PER_BUNDLE
+    ).length;
+    const anyOverMax = UNI_ELEC_CATEGORIES.some(
+      (cat) => uniCounts[cat] > UNI_ELEC_MAX_PER_BUNDLE
+    );
     const uniMinNeeded = UNI_ELEC_CATEGORIES.reduce(
       (s, cat) => s + Math.max(UNI_ELEC_MIN_PER_BUNDLE, uniCounts[cat]),
       0
     );
-    if (uniTotal > UNI_ELEC_TOTAL_COURSES || uniMinNeeded > UNI_ELEC_TOTAL_COURSES) {
+    if (
+      uniTotal > UNI_ELEC_TOTAL_COURSES ||
+      anyOverMax ||
+      bundlesAtMax > 1 ||
+      uniMinNeeded > UNI_ELEC_TOTAL_COURSES
+    ) {
       const msg =
         uniTotal > UNI_ELEC_TOTAL_COURSES
           ? `تجاوزت الحد الأقصى لمجموع حزم الجامعة الاختيارية (${UNI_ELEC_TOTAL_COURSES} مساقات / ${UNI_ELEC_TOTAL_HOURS} ساعة).`
@@ -524,9 +546,7 @@
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      console.warn("Could not save state to localStorage", e);
-    }
+    } catch (e) {}
   }
 
   function loadState() {
@@ -562,9 +582,7 @@
           }
         }
       }
-    } catch (e) {
-      console.warn("Could not load state from localStorage", e);
-    }
+    } catch (e) {}
     ensureTermArrays();
     scrubLegacyCodes();
     applyTheme();
@@ -871,37 +889,10 @@
       `;
     }).join("");
 
-    const uniGroupHtml = `
-      <div class="uni-elec-group rounded-2xl p-3 border divider-line bg-[var(--md-surface-container-low)] space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="w-2.5 h-2.5 rounded-full bg-purple-500 shrink-0"></span>
-              <span class="text-xs font-extrabold">متطلبات الجامعة الاختيارية (الحزم الثلاث معاً)</span>
-              ${uniDone ? `<svg class="w-4 h-4 text-brand shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>` : ""}
-            </div>
-            <p class="text-[11px] text-muted mt-0.5 leading-snug">
-              مساق واحد على الأقل من كل حزمة + مساق رابع إضافي من أي حزمة (وجاهي بالفصول العادية • أونلاين بالصيفي)
-            </p>
-          </div>
-          <div class="flex items-baseline gap-1.5 shrink-0">
-            <span dir="ltr" class="text-base font-extrabold code-badge ${uniDone ? "text-brand" : ""}" style="unicode-bidi: isolate;">${uniTotalHrs}/${UNI_ELEC_TOTAL_HOURS}</span>
-            <span class="text-[11px] font-semibold text-muted">ساعة</span>
-          </div>
-        </div>
-        <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
-          <div class="h-full bg-purple-500 transition-all duration-300" style="width: ${uniPct}%"></div>
-        </div>
-        <div class="uni-elec-bundles">
-          ${bundlesHtml}
-        </div>
-      </div>
-    `;
-
     const catsGridHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${standardHtml}</div>`;
 
     const uniGroupHtml = `
-      <details class="uni-elec-group rounded-2xl p-3 border divider-line space-y-2.5" open>
+      <details class="group uni-elec-group rounded-2xl p-3 border divider-line space-y-2.5">
         <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
@@ -913,9 +904,12 @@
               مساق على الأقل من كل حزمة + رابع من أي حزمة (وجاهي عادي • أونلاين صيفي)
             </p>
           </div>
-          <div class="flex items-baseline gap-1.5 shrink-0">
-            <span dir="ltr" class="text-base font-extrabold code-badge ${uniDone ? "text-brand" : ""}" style="unicode-bidi: isolate;">${uniTotalHrs}/${UNI_ELEC_TOTAL_HOURS}</span>
-            <span class="text-[11px] font-semibold text-muted">ساعة</span>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="flex items-baseline gap-1.5">
+              <span dir="ltr" class="text-base font-extrabold code-badge ${uniDone ? "text-brand" : ""}" style="unicode-bidi: isolate;">${uniTotalHrs}/${UNI_ELEC_TOTAL_HOURS}</span>
+              <span class="text-[11px] font-semibold text-muted">ساعة</span>
+            </div>
+            <svg class="w-4 h-4 text-muted transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
           </div>
         </summary>
         <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
@@ -1353,7 +1347,7 @@
     const container = document.getElementById("priorCourseList");
     let html = `
       <div class="rounded-xl px-3 py-2 text-[11px] font-semibold bg-[var(--md-surface-container-low)] border divider-line text-muted">
-        حزم الجامعة الاختيارية (أ، ب، ج): المحدد حالياً <strong class="code-badge text-brand">${uniTotalUsed}/${UNI_ELEC_TOTAL_COURSES}</strong> مساقات (${uniTotalUsed * 3}/${UNI_ELEC_TOTAL_HOURS} ساعة) — مساق على الأقل من كل حزمة + الرابع من أي حزمة.
+        حزم الجامعة الاختيارية: المحدد حالياً <strong class="code-badge text-brand">${uniTotalUsed}/${UNI_ELEC_TOTAL_COURSES}</strong> مساقات (${uniTotalUsed * 3}/${UNI_ELEC_TOTAL_HOURS} ساعة) — مساق على الأقل من كل حزمة + الرابع من أي حزمة.
       </div>
     `;
     let hasResults = false;
