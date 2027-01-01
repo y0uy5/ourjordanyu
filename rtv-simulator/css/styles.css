@@ -549,3 +549,81 @@ select {
 html.dark select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23bfc9c2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 }
+:root {
+  --bg-page: #eef2f6;
+  --bg-card: #ffffff;
+  --bg-elevated: #f8fafc;
+  --bg-sub: #f1f5f9;
+  --border-subtle: rgba(15, 23, 42, 0.14);
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --accent-brand: #059669;
+}
+
+html.dark {
+  --bg-page: #0b0f14;
+  --bg-card: #131a22;
+  --bg-elevated: #19222d;
+  --bg-sub: #0f141b;
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --text-main: #e6edf5;
+  --text-muted: #94a3b8;
+  --accent-brand: #10b981;
+}
+
+.surface-card,
+.term-card,
+.cat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+}
+
+.surface-elevated {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.uni-elec-group {
+  background: var(--bg-sub);
+  border-color: var(--border-subtle);
+}
+
+/* تخفيف حدة الشارات في الوضع الداكن */
+html.dark .badge-amber {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.28);
+}
+
+html.dark .badge-neutral {
+  background: rgba(148, 163, 184, 0.12);
+  color: #cbd5e1;
+}
+
+/* منع التداخل بين شبكة الفصول وعمود المساقات المتبقية */
+.simulator-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1rem;
+  align-items: start;
+}
+
+.simulator-sidebar {
+  position: sticky;
+  top: 1rem;
+  min-width: 0;
+}
+
+.simulator-timeline {
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .simulator-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .simulator-sidebar {
+    position: static;
+  }
+}
