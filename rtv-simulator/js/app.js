@@ -719,8 +719,8 @@
               <div class="min-w-0">
                 <div class="flex items-center flex-wrap gap-1.5">
                   <span class="text-xs font-extrabold code-badge">${escapeHtml(c.code)}</span>
-                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded surface-card text-muted code-badge">${c.hours} س</span>
-                  ${c.isOnline ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-500">أونلاين</span>` : ""}
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded badge-neutral"><span class="code-badge">${c.hours}</span> س</span>
+                  ${c.isOnline ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded badge-amber">أونلاين</span>` : ""}
                   ${c.summerOnly ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500">صيفي حصراً</span>` : ""}
                 </div>
                 <p class="text-xs font-semibold mt-1 leading-snug">${escapeHtml(c.name)}</p>
