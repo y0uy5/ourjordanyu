@@ -898,7 +898,36 @@
       </div>
     `;
 
-    pills.innerHTML = standardHtml + uniGroupHtml;
+    const catsGridHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${standardHtml}</div>`;
+
+    const uniGroupHtml = `
+      <details class="uni-elec-group rounded-2xl p-3 border divider-line space-y-2.5" open>
+        <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="w-2.5 h-2.5 rounded-full bg-purple-500 shrink-0"></span>
+              <span class="text-xs font-extrabold">متطلبات الجامعة الاختيارية (الحزم الثلاث)</span>
+              ${uniDone ? `<svg class="w-4 h-4 text-brand shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>` : ""}
+            </div>
+            <p class="text-[11px] text-muted mt-0.5 leading-snug">
+              مساق على الأقل من كل حزمة + رابع من أي حزمة (وجاهي عادي • أونلاين صيفي)
+            </p>
+          </div>
+          <div class="flex items-baseline gap-1.5 shrink-0">
+            <span dir="ltr" class="text-base font-extrabold code-badge ${uniDone ? "text-brand" : ""}" style="unicode-bidi: isolate;">${uniTotalHrs}/${UNI_ELEC_TOTAL_HOURS}</span>
+            <span class="text-[11px] font-semibold text-muted">ساعة</span>
+          </div>
+        </summary>
+        <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
+          <div class="h-full bg-purple-500 transition-all duration-300" style="width: ${uniPct}%"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
+          ${bundlesHtml}
+        </div>
+      </details>
+    `;
+
+    pills.innerHTML = `<div class="space-y-3">${catsGridHtml}${uniGroupHtml}</div>`;
   }
 
   function renderTargetGraduation() {
