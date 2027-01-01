@@ -433,3 +433,28 @@ html.dark .badge-online {
   border-color: var(--md-primary);
   color: var(--md-on-primary-container);
 }
+/* ==================== M3 Inputs, Selects & Modals (Step 4) ==================== */
+input[type="search"],
+input[type="text"],
+select {
+  background-color: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 12px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+input[type="search"]:focus,
+input[type="text"]:focus,
+select:focus {
+  border-color: var(--md-primary);
+  background-color: var(--md-surface-container);
+  outline: none;
+}
+
+[id^="modal"] > div {
+  background-color: var(--md-surface-container);
+  color: var(--md-on-surface);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 24px;
+}
