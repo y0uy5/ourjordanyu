@@ -94,9 +94,24 @@ body {
 
 /* ==================== M3 Header, Hero & Toolbars ==================== */
 .m3-appbar {
-  background-color: color-mix(in srgb, var(--md-surface-container) 88%, transparent);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--md-outline-variant);
+  background-color: rgba(11, 29, 48, 0.98);
+  backdrop-filter: blur(10px);
+  border-bottom: 2px solid #c92a2a;
+  color: #ffffff;
+}
+
+.m3-appbar .text-muted {
+  color: #cbd5e1;
+}
+
+.m3-appbar .m3-btn-outlined {
+  color: #f1f5f9;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.m3-appbar .m3-btn-outlined:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: #f59f00;
 }
 
 .m3-hero-card {
