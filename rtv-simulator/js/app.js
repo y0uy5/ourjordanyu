@@ -528,10 +528,20 @@
     const priorHrs = getPriorCompletedHours();
     const plannedHrs = getOrderedTerms().reduce((s, t) => s + getTermHours(t.id), 0);
     const totalHrs = priorHrs + plannedHrs;
+    const remainingHrs = Math.max(0, TOTAL_REQUIRED_HOURS - totalHrs);
+    const totalPct = Math.min(100, Math.round((totalHrs / TOTAL_REQUIRED_HOURS) * 100));
 
     document.getElementById("priorBadgeCount").textContent = state.priorCompleted.length;
     document.getElementById("totalHoursText").textContent = totalHrs;
-    document.getElementById("totalSplitText").textContent = `(منجزة: ${priorHrs} | مخططة: ${plannedHrs})`;
+
+    const pctBadge = document.getElementById("totalPctBadge");
+    if (pctBadge) pctBadge.textContent = `${totalPct}%`;
+
+    document.getElementById("totalSplitText").innerHTML = `
+      <span class="badge-neutral px-2.5 py-1 rounded-lg font-semibold">منجزة مسبقاً: <strong class="code-badge">${priorHrs}</strong> س</span>
+      <span class="badge-neutral px-2.5 py-1 rounded-lg font-semibold">مخططة بالفصول: <strong class="code-badge">${plannedHrs}</strong> س</span>
+      <span class="badge-neutral px-2.5 py-1 rounded-lg font-semibold">المتبقي: <strong id="remainingHoursText" class="code-badge">${remainingHrs}</strong> س</span>
+    `;
 
     const compPct = Math.min(100, (priorHrs / TOTAL_REQUIRED_HOURS) * 100);
     const planPct = Math.min(100 - compPct, (plannedHrs / TOTAL_REQUIRED_HOURS) * 100);
@@ -539,7 +549,11 @@
     document.getElementById("barPlanned").style.width = `${planPct}%`;
 
     document.getElementById("printSummaryLine").textContent =
-      `إجمالي الساعات: ${totalHrs} / ${TOTAL_REQUIRED_HOURS} ساعة (منجزة مسبقاً: ${priorHrs} ساعة | مخططة: ${plannedHrs} ساعة)`;
+      `إجمالي الساعات: ${totalHrs} / ${TOTAL_REQUIRED_HOURS} ساعة (${totalPct}%) — منجزة مسبقاً: ${priorHrs} ساعة | مخططة: ${plannedHrs} ساعة`;
+    const printDateEl = document.getElementById("printDateLine");
+    if (printDateEl) {
+      printDateEl.textContent = `تاريخ الطباعة: ${new Date().toLocaleDateString("ar-JO")}`;
+    }
 
     const celeb = document.getElementById("celebrationBanner");
     if (totalHrs === TOTAL_REQUIRED_HOURS && validation.errors.length === 0) {
@@ -558,13 +572,23 @@
           if (c && c.category === catKey) hrs += c.hours;
         });
         const done = hrs >= meta.reqHours;
+        const catPct = Math.min(100, Math.round((hrs / meta.reqHours) * 100));
         return `
-          <div class="surface-elevated rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 ${done ? "border-emerald-500/50 bg-emerald-500/10" : ""}">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${meta.dot}"></span>
-              <span class="text-[11px] font-bold truncate">${meta.label}</span>
+          <div class="cat-card rounded-xl p-2.5 flex flex-col gap-1.5 ${done ? "is-done" : ""}">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0 ${meta.dot}"></span>
+                <span class="text-[11px] font-bold truncate">${meta.label}</span>
+              </div>
+              ${done ? `<svg class="w-3.5 h-3.5 text-brand shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>` : ""}
             </div>
-            <span class="text-xs font-extrabold code-badge ${done ? "text-emerald-500" : ""}">${hrs}/${meta.reqHours}</span>
+            <div class="flex items-baseline justify-between gap-1">
+              <span class="text-sm font-extrabold code-badge ${done ? "text-brand" : ""}">${hrs}/${meta.reqHours}</span>
+              <span class="text-[10px] font-semibold text-muted">ساعة</span>
+            </div>
+            <div class="w-full h-1 rounded-full progress-track overflow-hidden">
+              <div class="h-full cat-bar-${catKey} transition-all duration-300" style="width: ${catPct}%"></div>
+            </div>
           </div>
         `;
       })
