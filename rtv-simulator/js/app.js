@@ -676,6 +676,27 @@
     saveState();
     renderAll();
   }
+  function removeYear5() {
+    const ids = ["Y5S1", "Y5S2", "Y5SU"];
+    let removed = 0;
+    ids.forEach((id) => {
+      removed += (state.terms[id] || []).length;
+      state.terms[id] = [];
+    });
+    state.summerEnabled[5] = false;
+    state.maxYears = 4;
+    if (ids.includes(state.activeTermId)) state.activeTermId = "Y4S2";
+    if (ids.includes(state.startTermId)) state.startTermId = "Y1S1";
+    if (ids.includes(state.targetGradTermId)) state.targetGradTermId = "Y4S2";
+    saveState();
+    renderAll();
+    showToast(
+      removed > 0
+        ? `تمت إزالة السنة الخامسة وإرجاع ${removed} مساقاً إلى القائمة المتبقية.`
+        : "تمت إزالة السنة الخامسة.",
+      "info"
+    );
+  }
 
   function loadPresetPlan() {
     state.priorCompleted = [];
@@ -1116,13 +1137,17 @@
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
               ${YEAR_NAMES[y]}
             </h2>
-            <button
-              type="button"
-              data-toggle-summer="${y}"
-              class="no-print text-xs font-bold px-3 py-1 rounded-xl border transition ${hasSummer ? "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20" : "surface-card hover:border-amber-500 text-muted hover:text-amber-500"}"
-            >
-              ${hasSummer ? "− إزالة الفصل الصيفي" : "+ إضافة فصل صيفي"}
-            </button>
+           <div class="flex items-center gap-2 flex-wrap">
+              <div class="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                data-toggle-summer="${y}"
+                class="no-print text-xs font-bold px-3 py-1 rounded-xl border transition ${hasSummer ? "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20" : "surface-card hover:border-amber-500 text-muted hover:text-amber-500"}"
+              >
+                ${hasSummer ? "− إزالة الفصل الصيفي" : "+ إضافة فصل صيفي"}
+              </button>
+              ${y === 5 ? `<button type="button" data-remove-year5="true" class="no-print text-xs font-bold px-3 py-1 rounded-xl border border-red-500/40 bg-red-500/10 text-red-500 hover:bg-red-500/20 transition">− إزالة السنة الخامسة</button>` : ""}
+            </div>
           </div>
           <div class="grid grid-cols-1 ${hasSummer ? "xl:grid-cols-3 md:grid-cols-2 has-summer-print" : "md:grid-cols-2"} gap-3.5 print-grid">
             ${termIds.map((tid) => renderTermCard(tid, validation)).join("")}
@@ -1135,6 +1160,10 @@
     container.querySelectorAll("[data-toggle-summer]").forEach((btn) => {
       btn.addEventListener("click", () => toggleSummer(parseInt(btn.dataset.toggleSummer, 10)));
     });
+    const removeYear5Btn = container.querySelector("[data-remove-year5]");
+    if (removeYear5Btn) {
+      removeYear5Btn.addEventListener("click", removeYear5);
+    }
 
     container.querySelectorAll("[data-term-card]").forEach((card) => {
       const tid = card.dataset.termCard;
