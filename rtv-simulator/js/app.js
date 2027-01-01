@@ -15,7 +15,9 @@
     PRESET_PLAN,
   } = window.RTV_DATA;
 
-  const DEFAULT_SUMMER_ENABLED = { 1: false, 2: false, 3: true, 4: false, 5: false };
+  const DEFAULT_SUMMER_ENABLED = { 1: false, 2: false, 3: true, 4: true, 5: false };
+  const CAPPED_CATEGORIES = ["col_elec", "dept_elec", "uni_elec_a", "uni_elec_b", "uni_elec_c"];
+  const LEGACY_UNI_ELEC_CODES = new Set(["UNI-E1", "UNI-E2", "UNI-E3", "UNI-E4"]);
 
   // ==================== حالة التطبيق ====================
   let state = {
@@ -102,6 +104,21 @@
     }
   }
 
+  function scrubLegacyCodes() {
+    const isValid = (code) => !!getCourse(code);
+    state.priorCompleted = state.priorCompleted.filter(isValid);
+    for (const tid of Object.keys(state.terms)) {
+      if (Array.isArray(state.terms[tid])) {
+        state.terms[tid] = state.terms[tid].filter(isValid);
+      }
+    }
+    for (const code of Object.keys(state.onlineOverrides)) {
+      if (LEGACY_UNI_ELEC_CODES.has(code) || !isValid(code)) {
+        delete state.onlineOverrides[code];
+      }
+    }
+  }
+
   function getTermById(id) {
     return getOrderedTerms().find((t) => t.id === id) || null;
   }
@@ -179,7 +196,6 @@
 
   // ==================== ضبط تنسيق الواجهة تلقائياً ====================
   function fixUiLayout() {
-    // 1. ضبط اتجاه عرض الساعات (0 / 132) ليظهر صحيحاً داخل واجهة RTL
     const totalEl = document.getElementById("totalHoursText");
     const splitEl = document.getElementById("totalSplitText");
     if (totalEl && totalEl.parentElement) {
@@ -237,7 +253,6 @@
           ltrSpan.insertAdjacentHTML("beforeend", `<span class="opacity-60">/</span><span>${TOTAL_REQUIRED_HOURS}</span>`);
         }
 
-        // إذا كانت كلمة "ساعة" شقيقاً مباشراً منفصلاً، نضعها بجانب 0 / 132 مباشرة
         const hourSibling = Array.from(wrap.childNodes).find(
           (n) =>
             n !== ltrSpan &&
@@ -251,7 +266,6 @@
       }
     }
 
-    // 2. توسيع قوائم حاسبة التخرج المستهدف لمنع قص النص
     const startSel = document.getElementById("startTermSelect");
     const targetSel = document.getElementById("targetGradSelect");
     [startSel, targetSel].forEach((sel) => {
@@ -287,9 +301,9 @@
       return { ok: false, reason: `المساق موجود بالفعل في ${getTermById(loc.termId)?.label || loc.termId}.` };
     }
 
-    // سقف المواد الاختيارية للكلية والقسم
+    // سقف المواد الاختيارية (الكلية، القسم، وحزم الجامعة الثلاث)
     const catMeta = CATEGORY_META[course.category];
-    if (course.category === "col_elec" || course.category === "dept_elec") {
+    if (CAPPED_CATEGORIES.includes(course.category)) {
       const currentCount = countUsedInCategory(course.category, code);
       if (currentCount >= catMeta.maxCourses) {
         return {
@@ -312,9 +326,9 @@
       return { ok: false, reason: `يتطلب إنجاز (${missingPrereqs.join("، ")}) في فصل سابق.` };
     }
 
-    // شروط التدريب الميداني (RTV 322)
+    // شروط الفصل الصيفي الحصري (التدريب الميداني وحزم الجامعة الاختيارية)
     if (course.summerOnly && term.type !== "summer") {
-      return { ok: false, reason: "التدريب الميداني (RTV 322) يُطرح في الفصل الصيفي حصراً." };
+      return { ok: false, reason: `${course.code} يُطرح في الفصل الصيفي حصراً.` };
     }
 
     if (course.minPriorHours) {
@@ -344,7 +358,6 @@
       }
     }
 
-    // منع إضافة مادة غير أونلاين لفصل يحتوي على التدريب الميداني
     if (existingList.includes("RTV 322") && !course.isOnline) {
       return {
         ok: false,
@@ -352,7 +365,6 @@
       };
     }
 
-    // سقف الساعات
     if (state.strictCap && !options.ignoreCap) {
       const currentHours = existingList.reduce((s, cCode) => s + (getCourse(cCode)?.hours || 0), 0);
       const cap = getCapForTerm(term);
@@ -396,7 +408,7 @@
         }
 
         if (course.summerOnly && term.type !== "summer") {
-          addErr(term.id, code, "التدريب الميداني (RTV 322) يُطرح في الفصل الصيفي حصراً.");
+          addErr(term.id, code, `${course.code} يُطرح في الفصل الصيفي حصراً.`);
         }
         if (course.minPriorHours) {
           const priorHrs = getPriorHoursBeforeTerm(term.id);
@@ -442,7 +454,6 @@
             state.lightDefaultV2 = true;
           }
 
-          // تصفير افتراضي لمرة واحدة لحقل البداية والتخرج عند وجود خطة فارغة مخزّنة مسبقاً
           if (parsed.calcDefaultV1 !== true) {
             const hasAnyPlanned = Object.values(state.terms).some(
               (arr) => Array.isArray(arr) && arr.length > 0
@@ -460,6 +471,7 @@
       console.warn("Could not load state from localStorage", e);
     }
     ensureTermArrays();
+    scrubLegacyCodes();
     applyTheme();
   }
 
@@ -563,6 +575,7 @@
     for (const [tid, list] of Object.entries(PRESET_PLAN)) {
       state.terms[tid] = [...list];
     }
+    scrubLegacyCodes();
     state.activeTermId = "Y1S1";
     state.startTermId = "Y1S1";
     state.targetGradTermId = "Y4S2";
@@ -684,6 +697,7 @@
     const pills = document.getElementById("categoryPills");
     const used = getAllUsedCodes();
     pills.innerHTML = Object.entries(CATEGORY_META)
+      .filter(([, meta]) => !meta.hiddenInSummary)
       .map(([catKey, meta]) => {
         let hrs = 0;
         used.forEach((code) => {
@@ -1056,7 +1070,7 @@
           </span>
         </div>
 
-        ${isSummer ? `<div class="text-[10px] font-bold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">فصل صيفي — يُسمح بالتدريب الميداني هنا</div>` : ""}
+        ${isSummer ? `<div class="text-[10px] font-bold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">فصل صيفي — يُسمح بالتدريب الميداني وحزم الاختياري هنا</div>` : ""}
 
         <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
           <div class="h-full ${barColor} transition-all duration-300" style="width: ${pct}%"></div>
@@ -1201,7 +1215,7 @@
         let added = 0;
         for (const c of catCourses) {
           if (state.priorCompleted.includes(c.code)) continue;
-          if ((catKey === "col_elec" || catKey === "dept_elec") && countUsedInCategory(catKey) >= maxC) break;
+          if (CAPPED_CATEGORIES.includes(catKey) && countUsedInCategory(catKey) >= maxC) break;
           state.priorCompleted.push(c.code);
           for (const tid of Object.keys(state.terms)) {
             state.terms[tid] = state.terms[tid].filter((x) => x !== c.code);
@@ -1437,7 +1451,6 @@
       });
     });
 
-    // إغلاق أي نافذة منبثقة عند الضغط على زر Escape
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeAllModals();
     });
