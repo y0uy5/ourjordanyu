@@ -47,6 +47,21 @@
       .replace(/'/g, "&#39;");
   }
 
+  function matchesQuery(course, rawQuery) {
+    if (!rawQuery) return true;
+    const norm = (s) =>
+      String(s || "")
+        .toLowerCase()
+        .replace(/[إأآٱ]/g, "ا")
+        .replace(/\s+/g, " ")
+        .trim();
+    const q = norm(rawQuery);
+    if (!q) return true;
+    if (norm(course.code).includes(q) || norm(course.name).includes(q)) return true;
+    if (Array.isArray(course.equiv) && course.equiv.some((eq) => norm(eq).includes(q))) return true;
+    return false;
+  }
+
   function getCourse(code) {
     const base = DEFAULT_COURSES.find((c) => c.code === code);
     if (!base) return null;
@@ -798,7 +813,7 @@
 
     courses = courses.filter((c) => {
       if (catFilter !== "all" && c.category !== catFilter) return false;
-      if (query && !c.code.toLowerCase().includes(query) && !c.name.toLowerCase().includes(query)) return false;
+      if (!matchesQuery(c, query)) return false;
       if (eligibleOnly && activeTerm) return checkCanPlaceCourse(c.code, activeTerm.id).ok;
       return true;
     });
@@ -837,6 +852,8 @@
                 </div>
                 <p class="text-xs font-semibold mt-1 leading-snug">${escapeHtml(c.name)}</p>
                 ${c.prereqs.length ? `<p class="text-[10px] text-muted mt-1">المتطلب: <span class="code-badge">${escapeHtml(c.prereqs.join("، "))}</span></p>` : ""}
+                ${c.prereqNote ? `<p class="text-[10px] text-muted mt-0.5 leading-snug">${escapeHtml(c.prereqNote)}</p>` : ""}
+                ${Array.isArray(c.equiv) && c.equiv.length ? `<p class="text-[10px] text-muted mt-0.5">المكافئ: <span class="code-badge">${escapeHtml(c.equiv.join("، "))}</span></p>` : ""}
                 ${isLocked ? `<p class="text-[10px] badge-danger px-1.5 py-0.5 rounded font-semibold mt-1 leading-snug">🔒 ${escapeHtml(check.reason)}</p>` : ""}
               </div>
               <button
@@ -984,11 +1001,14 @@
           const c = getCourse(code);
           const errs = validation.errorMap[`${termId}|${code}`] || [];
           const hasErr = errs.length > 0;
+          const equivTxt = Array.isArray(c.equiv) && c.equiv.length ? ` | المكافئ: ${c.equiv.join("، ")}` : "";
           const titleMsg = hasErr
             ? errs.join(" | ")
-            : c.prereqs.length
-              ? `المتطلب: ${c.prereqs.join("، ")}`
-              : "بدون متطلب سابق";
+            : (c.prereqNote
+                ? c.prereqNote
+                : c.prereqs.length
+                  ? `المتطلب: ${c.prereqs.join("، ")}`
+                  : "بدون متطلب سابق") + equivTxt;
           return `
             <div
               draggable="true"
@@ -1119,7 +1139,7 @@
       if (cat !== "all" && cat !== catKey) continue;
       const list = getAllCourses().filter((c) => {
         if (c.category !== catKey) return false;
-        if (q && !c.code.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q)) return false;
+        if (!matchesQuery(c, q)) return false;
         return true;
       });
       if (list.length === 0) continue;
@@ -1145,6 +1165,7 @@
                       <span class="text-[10px] text-muted code-badge">(${c.hours} س)</span>
                     </div>
                     <p class="text-[11px] font-semibold truncate">${escapeHtml(c.name)}</p>
+                    ${Array.isArray(c.equiv) && c.equiv.length ? `<p class="text-[10px] text-muted truncate">مكافئ: <span class="code-badge">${escapeHtml(c.equiv.join("، "))}</span></p>` : ""}
                   </div>
                 </label>
               `;
@@ -1198,7 +1219,7 @@
   function renderOnlineModal() {
     const q = document.getElementById("onlineSearch").value.trim().toLowerCase();
     const body = document.getElementById("onlineTableBody");
-    const list = getAllCourses().filter((c) => !q || c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q));
+    const list = getAllCourses().filter((c) => matchesQuery(c, q));
     body.innerHTML = list
       .map(
         (c) => `
@@ -1243,7 +1264,7 @@
     const q = document.getElementById("pickerSearch").value.trim().toLowerCase();
     const eligibleOnly = document.getElementById("pickerEligibleOnly").checked;
     const list = getRemainingCourses().filter((c) => {
-      if (q && !c.code.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q)) return false;
+      if (!matchesQuery(c, q)) return false;
       if (eligibleOnly) return checkCanPlaceCourse(c.code, term.id).ok;
       return true;
     });
@@ -1266,6 +1287,8 @@
                 ${c.summerOnly ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded badge-amber">صيفي حصراً</span>` : ""}
               </div>
               <p class="text-xs font-semibold mt-0.5">${escapeHtml(c.name)}</p>
+              ${c.prereqNote ? `<p class="text-[10px] text-muted mt-0.5 leading-snug">${escapeHtml(c.prereqNote)}</p>` : ""}
+              ${Array.isArray(c.equiv) && c.equiv.length ? `<p class="text-[10px] text-muted mt-0.5">المكافئ: <span class="code-badge">${escapeHtml(c.equiv.join("، "))}</span></p>` : ""}
               ${!check.ok ? `<p class="text-[10px] badge-danger px-1.5 py-0.5 rounded font-semibold mt-1">🔒 ${escapeHtml(check.reason)}</p>` : ""}
             </div>
             <button type="button" data-pick-code="${escapeHtml(c.code)}" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold ${check.ok ? "bg-emerald-600 text-white hover:bg-emerald-700" : "bg-red-500/10 text-red-500"}">إضافة</button>
