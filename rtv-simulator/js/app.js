@@ -21,6 +21,7 @@
   let state = {
     darkMode: false,
     lightDefaultV2: true,
+    calcDefaultV1: true,
     maxYears: 4,
     summerEnabled: { ...DEFAULT_SUMMER_ENABLED },
     terms: {},
@@ -159,6 +160,95 @@
   function getRemainingCourses() {
     const used = getAllUsedCodes();
     return getAllCourses().filter((c) => !used.has(c.code));
+  }
+
+  // ==================== ضبط تنسيق الواجهة تلقائياً ====================
+  function fixUiLayout() {
+    // 1. ضبط اتجاه عرض الساعات (0 / 132) ليظهر صحيحاً داخل واجهة RTL
+    const totalEl = document.getElementById("totalHoursText");
+    const splitEl = document.getElementById("totalSplitText");
+    if (totalEl && totalEl.parentElement) {
+      const wrap = totalEl.parentElement;
+      const hasOtherSections =
+        (splitEl && wrap.contains(splitEl)) ||
+        !!wrap.querySelector("h1, h2, h3, select, #barCompleted");
+
+      if (!hasOtherSections) {
+        const cls = totalEl.className || "text-emerald-500 font-extrabold";
+        const currentVal = totalEl.textContent || "0";
+        const hasWordHour = (wrap.textContent || "").includes("ساعة");
+        const pctEl = wrap.querySelector("#totalPctBadge");
+
+        wrap.setAttribute("dir", "rtl");
+        wrap.style.display = "inline-flex";
+        wrap.style.alignItems = "baseline";
+        wrap.style.gap = "0.35rem";
+        wrap.style.whiteSpace = "nowrap";
+
+        wrap.innerHTML =
+          `<span dir="ltr" class="inline-flex items-baseline gap-1 whitespace-nowrap" style="unicode-bidi: isolate;">` +
+            `<span id="totalHoursText" class="${escapeHtml(cls)}">${escapeHtml(currentVal)}</span>` +
+            `<span class="opacity-60">/</span>` +
+            `<span>${TOTAL_REQUIRED_HOURS}</span>` +
+          `</span>` +
+          (hasWordHour ? `<span class="text-xs font-semibold text-muted">ساعة</span>` : "");
+
+        if (pctEl) wrap.appendChild(pctEl);
+      } else {
+        const totalStr = String(TOTAL_REQUIRED_HOURS);
+        const isTotalSibling = (node) => {
+          if (!node) return false;
+          if (node === splitEl || (splitEl && node.nodeType === 1 && node.contains(splitEl))) return false;
+          const txt = (node.textContent || "").trim();
+          return txt.includes("/") && txt.includes(totalStr) && txt.length <= 24;
+        };
+
+        const prev = totalEl.previousSibling;
+        const next = totalEl.nextSibling;
+        const matchPrev = isTotalSibling(prev) ? prev : null;
+        const matchNext = isTotalSibling(next) ? next : null;
+
+        const ltrSpan = document.createElement("span");
+        ltrSpan.setAttribute("dir", "ltr");
+        ltrSpan.className = "inline-flex items-baseline gap-1 whitespace-nowrap";
+        ltrSpan.style.unicodeBidi = "isolate";
+
+        wrap.insertBefore(ltrSpan, totalEl);
+        if (matchPrev) matchPrev.remove();
+        if (matchNext) matchNext.remove();
+
+        ltrSpan.appendChild(totalEl);
+        if (matchPrev || matchNext) {
+          ltrSpan.insertAdjacentHTML("beforeend", `<span class="opacity-60">/</span><span>${TOTAL_REQUIRED_HOURS}</span>`);
+        }
+
+        // إذا كانت كلمة "ساعة" شقيقاً مباشراً منفصلاً، نضعها بجانب 0 / 132 مباشرة
+        const hourSibling = Array.from(wrap.childNodes).find(
+          (n) =>
+            n !== ltrSpan &&
+            n !== splitEl &&
+            !(splitEl && n.nodeType === 1 && n.contains(splitEl)) &&
+            (n.textContent || "").trim() === "ساعة"
+        );
+        if (hourSibling) {
+          wrap.insertBefore(hourSibling, ltrSpan.nextSibling);
+        }
+      }
+    }
+
+    // 2. توسيع قوائم حاسبة التخرج المستهدف لمنع قص النص
+    const startSel = document.getElementById("startTermSelect");
+    const targetSel = document.getElementById("targetGradSelect");
+    [startSel, targetSel].forEach((sel) => {
+      if (!sel) return;
+      sel.style.minWidth = "min(215px, 100%)";
+      sel.style.width = "auto";
+      sel.style.maxWidth = "100%";
+      if (sel.parentElement) {
+        sel.parentElement.style.flexWrap = "wrap";
+        sel.parentElement.style.minWidth = "0";
+      }
+    });
   }
 
   // ==================== محرك التحقق من القوانين والمتطلبات ====================
@@ -335,6 +425,19 @@
           if (parsed.lightDefaultV2 !== true) {
             state.darkMode = false;
             state.lightDefaultV2 = true;
+          }
+
+          // تصفير افتراضي لمرة واحدة لحقل البداية والتخرج عند وجود خطة فارغة مخزّنة مسبقاً
+          if (parsed.calcDefaultV1 !== true) {
+            const hasAnyPlanned = Object.values(state.terms).some(
+              (arr) => Array.isArray(arr) && arr.length > 0
+            );
+            if (state.priorCompleted.length === 0 && !hasAnyPlanned) {
+              state.startTermId = "Y1S1";
+              state.targetGradTermId = "Y4S2";
+              state.activeTermId = "Y1S1";
+            }
+            state.calcDefaultV1 = true;
           }
         }
       }
@@ -550,7 +653,7 @@
     document.getElementById("barPlanned").style.width = `${planPct}%`;
 
     document.getElementById("printSummaryLine").textContent =
-      `إجمالي الساعات: ${totalHrs} / ${TOTAL_REQUIRED_HOURS} ساعة (${totalPct}%) — منجزة مسبقاً: ${priorHrs} ساعة | مخططة: ${plannedHrs} ساعة`;
+      `إجمالي الساعات: \u2066${totalHrs} / ${TOTAL_REQUIRED_HOURS}\u2069 ساعة (${totalPct}%) — منجزة مسبقاً: ${priorHrs} ساعة | مخططة: ${plannedHrs} ساعة`;
     const printDateEl = document.getElementById("printDateLine");
     if (printDateEl) {
       printDateEl.textContent = `تاريخ الطباعة: ${new Date().toLocaleDateString("ar-JO")}`;
@@ -583,8 +686,8 @@
               </div>
               ${done ? `<svg class="w-3.5 h-3.5 text-brand shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>` : ""}
             </div>
-            <div class="flex items-baseline justify-between gap-1">
-              <span class="text-sm font-extrabold code-badge ${done ? "text-brand" : ""}">${hrs}/${meta.reqHours}</span>
+            <div class="flex items-baseline justify-start gap-1.5">
+              <span dir="ltr" class="text-sm font-extrabold code-badge ${done ? "text-brand" : ""}" style="unicode-bidi: isolate;">${hrs}/${meta.reqHours}</span>
               <span class="text-[10px] font-semibold text-muted">ساعة</span>
             </div>
             <div class="w-full h-1 rounded-full progress-track overflow-hidden">
@@ -929,7 +1032,7 @@
             <p class="text-[11px] font-medium text-muted mt-0.5">قبله <span class="code-badge font-bold">${priorHrs}</span> س • بعده <span class="code-badge font-bold">${afterHrs}</span> س</p>
           </div>
           <span class="text-xs font-extrabold px-2 py-0.5 rounded-lg surface-elevated ${hrs > cap ? "text-red-500" : hrs === cap ? "text-amber-500" : "text-emerald-500"}">
-            <span class="code-badge">${hrs}/${cap}</span> س
+            <span dir="ltr" class="code-badge" style="unicode-bidi: isolate;">${hrs}/${cap}</span> س
           </span>
         </div>
 
@@ -1183,6 +1286,7 @@
   // ==================== التشغيل وربط الأحداث ====================
   function init() {
     loadState();
+    fixUiLayout();
 
     document.getElementById("btnThemeToggle").addEventListener("click", () => {
       state.darkMode = !state.darkMode;
@@ -1218,6 +1322,9 @@
 
     document.getElementById("btnDoClearPlan").addEventListener("click", () => {
       state.terms = {};
+      state.activeTermId = "Y1S1";
+      state.startTermId = "Y1S1";
+      state.targetGradTermId = "Y4S2";
       ensureTermArrays();
       saveState();
       closeModal("modalConfirmClear");
