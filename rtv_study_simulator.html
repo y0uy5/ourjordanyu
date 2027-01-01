@@ -37,7 +37,7 @@
   <!-- ملف التنسيق المنفصل (Material Design 3) -->
   <link rel="stylesheet" href="./rtv-simulator/css/styles.css" />
 
-  <!-- ضبط عرض بطاقات الفئات الثماني والحزم الاختيارية الطويلة دون قصّ -->
+  <!-- ضبط عرض بطاقات الفئات وبطاقة حزم الجامعة الاختيارية الموحّدة دون قصّ النص -->
   <style>
     #categoryPills.m3-kpi-grid {
       display: grid;
@@ -50,51 +50,32 @@
       min-width: 0;
     }
 
-    #categoryPills .cat-card > div:first-child,
-    #categoryPills .cat-card > div:first-child > div {
-      align-items: flex-start;
+    #categoryPills .uni-elec-group {
+      grid-column: 1 / -1;
+      min-width: 0;
     }
 
-    #categoryPills .cat-card > div:first-child .rounded-full {
-      margin-top: 0.35rem;
-    }
-
-    #categoryPills .cat-card .truncate {
-      white-space: normal !important;
-      overflow: visible !important;
-      text-overflow: clip !important;
-      line-height: 1.45;
-      overflow-wrap: anywhere;
+    #categoryPills .uni-elec-bundles {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.625rem;
     }
 
     @media (min-width: 640px) and (max-width: 1023px) {
       #categoryPills.m3-kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      #categoryPills .cat-card[data-cat="uni_req"],
-      #categoryPills .cat-card:has(.cat-bar-uni_req),
-      #categoryPills .cat-card.is-wide,
-      #categoryPills .cat-card:has(.cat-bar-uni_elec_a),
-      #categoryPills .cat-card:has(.cat-bar-uni_elec_b),
-      #categoryPills .cat-card:has(.cat-bar-uni_elec_c) {
+      #categoryPills .cat-card[data-cat="uni_req"] {
         grid-column: 1 / -1;
       }
     }
 
     @media (min-width: 1024px) {
       #categoryPills.m3-kpi-grid {
-        grid-template-columns: repeat(15, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
       }
-      #categoryPills .cat-card {
-        grid-column: span 3;
-        order: 1;
-      }
-      #categoryPills .cat-card.is-wide,
-      #categoryPills .cat-card:has(.cat-bar-uni_elec_a),
-      #categoryPills .cat-card:has(.cat-bar-uni_elec_b),
-      #categoryPills .cat-card:has(.cat-bar-uni_elec_c) {
-        grid-column: span 5;
-        order: 2;
+      #categoryPills .uni-elec-bundles {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
@@ -269,7 +250,7 @@
         </div>
       </div>
 
-      <!-- بطاقات الفئات الثماني (Wide KPI Cards) -->
+      <!-- بطاقات الفئات الخمس + البطاقة الموحّدة لحزم الجامعة الاختيارية (12 ساعة) -->
       <div id="categoryPills" class="m3-kpi-grid"></div>
 
       <!-- صف الأدوات الثانوية -->
@@ -402,7 +383,7 @@
         </div>
 
         <p class="text-[11px] leading-relaxed px-3 py-2 rounded-2xl bg-[var(--md-surface-container-low)] border divider-line text-muted">
-          حزم الجامعة الاختيارية (أ، ب، ج) تُطرح أونلاين في الفصل الصيفي حصراً، والمساقات الاستدراكية غير محسوبة ضمن الـ 132 ساعة.
+          حزم الجامعة الاختيارية (أ، ب، ج) تُطرح في جميع الفصول: وجاهية بالفصول العادية وأونلاين بالصيفي. المطلوب 12 ساعة (مساق على الأقل من كل حزمة + مساق رابع من أي حزمة). الاستدراكي غير محسوب ضمن الـ 132 ساعة.
         </p>
 
         <!-- قائمة المواد -->
@@ -524,7 +505,7 @@
       <div class="px-5 py-4 border-b divider-line flex items-center justify-between gap-3">
         <div>
           <h3 id="modalOnlineTitle" class="text-base font-extrabold">مراجعة المواد وحالة الأونلاين</h3>
-          <p class="text-xs text-muted mt-0.5">الوضع الافتراضي يحدد <span class="code-badge font-bold">RTV 242</span> و<span class="code-badge font-bold">RTV 321</span> و<span class="code-badge font-bold">RTV 421</span> وحزم الجامعة الاختيارية (أ، ب، ج) كأونلاين. يمكنك تعديل أي مادة هنا.</p>
+          <p class="text-xs text-muted mt-0.5">الوضع الافتراضي يحدد <span class="code-badge font-bold">RTV 242</span> و<span class="code-badge font-bold">RTV 321</span> و<span class="code-badge font-bold">RTV 421</span> كأونلاين دائماً، وحزم الجامعة الاختيارية (أ، ب، ج) وجاهية بالفصول العادية وأونلاين تلقائياً بالصيفي. تفعيل الزر هنا يفرض الأونلاين دائماً على المادة.</p>
         </div>
         <button type="button" data-close="modalOnline" aria-label="إغلاق" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 text-muted transition shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
@@ -542,7 +523,7 @@
               <th class="py-2.5 px-2">اسم المساق</th>
               <th class="py-2.5 px-2 text-center">ساعات</th>
               <th class="py-2.5 px-2">المتطلب السابق</th>
-              <th class="py-2.5 px-2 text-center">أونلاين؟</th>
+              <th class="py-2.5 px-2 text-center">أونلاين دائماً؟</th>
             </tr>
           </thead>
           <tbody id="onlineTableBody"></tbody>
