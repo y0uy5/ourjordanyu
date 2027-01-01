@@ -15,14 +15,14 @@ window.RTV_DATA = {
   },
 
   CATEGORY_META: {
-    uni_req:    { label: "الجامعة إجباري",          reqHours: 15, maxCourses: 6,  dot: "bg-indigo-500" },
-    uni_elec_a: { label: "الجامعة اختياري – حزمة أ", reqHours: 3,  maxCourses: 1,  dot: "bg-purple-500" },
-    uni_elec_b: { label: "الجامعة اختياري – حزمة ب", reqHours: 3,  maxCourses: 1,  dot: "bg-fuchsia-500" },
-    uni_elec_c: { label: "الجامعة اختياري – حزمة ج", reqHours: 6,  maxCourses: 2,  dot: "bg-violet-500" },
-    col_req:    { label: "الكلية إجباري",           reqHours: 21, maxCourses: 7,  dot: "bg-sky-500" },
-    col_elec:   { label: "الكلية اختياري",          reqHours: 3,  maxCourses: 1,  dot: "bg-teal-500" },
-    dept_req:   { label: "القسم إجباري",            reqHours: 66, maxCourses: 21, dot: "bg-emerald-500" },
-    dept_elec:  { label: "القسم اختياري",           reqHours: 15, maxCourses: 5,  dot: "bg-amber-500" },
+    uni_req:    { label: "الجامعة إجباري", reqHours: 15, maxCourses: 6, dot: "bg-indigo-500" },
+    uni_elec_a: { label: "جامعة اختيارية - حزمة مساقات العلوم الاجتماعية والاقتصادية - أ", reqHours: 3, maxCourses: 1, dot: "bg-purple-500" },
+    uni_elec_b: { label: "جامعة اختيارية - حزمة المساقات العلمية والتكنولوجية - ب", reqHours: 3, maxCourses: 1, dot: "bg-fuchsia-500" },
+    uni_elec_c: { label: "جامعة اختيارية - حزمة مساقات العلوم الإنسانية - ج", reqHours: 6, maxCourses: 2, dot: "bg-violet-500" },
+    col_req:    { label: "الكلية إجباري", reqHours: 21, maxCourses: 7, dot: "bg-sky-500" },
+    col_elec:   { label: "الكلية اختياري", reqHours: 3, maxCourses: 1, dot: "bg-teal-500" },
+    dept_req:   { label: "القسم إجباري", reqHours: 66, maxCourses: 21, dot: "bg-emerald-500" },
+    dept_elec:  { label: "القسم اختياري", reqHours: 15, maxCourses: 5, dot: "bg-amber-500" },
     remedial:   { label: "استدراكي (غير محسوب بالتخرج)", reqHours: 0, maxCourses: 3, dot: "bg-slate-400", hiddenInSummary: true },
   },
 
@@ -46,7 +46,7 @@ window.RTV_DATA = {
     { code: "COMP 099", name: "مهارات حاسوب - استدراكي", hours: 3, category: "remedial", prereqs: [], equiv: ["ع.ح 099", "ح 099"], isOnline: false, countsInTotal: false },
     { code: "EL 099",   name: "مهارات لغة إنجليزية - استدراكي", hours: 3, category: "remedial", prereqs: [], equiv: ["ل.ز 099"], isOnline: true, countsInTotal: false },
 
-    // 2أ) متطلبات الجامعة الاختيارية – حزمة أ (3 ساعات – مساق واحد، صيفي + أونلاين حصراً)
+    // 2أ) جامعة اختيارية - حزمة مساقات العلوم الاجتماعية والاقتصادية - أ (3 ساعات – مساق واحد، صيفي + أونلاين حصراً)
     { code: "HUM 102", name: "المواطنة والانتماء", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
     { code: "HUM 103", name: "الإسلام فكر وحضارة", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
     { code: "HUM 108", name: "مهارات التفكير", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
@@ -59,7 +59,7 @@ window.RTV_DATA = {
     { code: "SCI 104", name: "مهارات التواصل الفعال", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
     { code: "SCI 106", name: "الإدارة وتنمية المجتمع", hours: 3, category: "uni_elec_a", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
 
-    // 2ب) متطلبات الجامعة الاختيارية – حزمة ب (3 ساعات – مساق واحد، صيفي + أونلاين حصراً)
+    // 2ب) جامعة اختيارية - حزمة المساقات العلمية والتكنولوجية - ب (3 ساعات – مساق واحد، صيفي + أونلاين حصراً)
     { code: "SCI 109", name: "الثقافة الرقمية", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
     { code: "SCI 101", name: "البيئة والصحة العامة", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
     { code: "SCI 102", name: "تكنولوجيا المعلومات والمجتمع", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
@@ -68,7 +68,7 @@ window.RTV_DATA = {
     { code: "SCI 110", name: "التنمية والبيئة", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
     { code: "SCI 111", name: "مبادئ الوبائيات والمناعة المجتمعية", hours: 3, category: "uni_elec_b", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
 
-    // 2ج) متطلبات الجامعة الاختيارية – حزمة ج (6 ساعات – مساقان، صيفي + أونلاين حصراً)
+    // 2ج) جامعة اختيارية - حزمة مساقات العلوم الإنسانية - ج (6 ساعات – مساقان، صيفي + أونلاين حصراً)
     { code: "HUM 115", name: "التربية القانونية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
     { code: "HUM 145", name: "السلامة المرورية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: [], isOnline: true, summerOnly: true },
     { code: "HUM 101", name: "الثقافة الإعلامية", hours: 3, category: "uni_elec_c", prereqs: [], equiv: ["ص.ح 100"], isOnline: true, summerOnly: true },
