@@ -380,3 +380,56 @@ html.dark .badge-online {
   outline: 2px solid var(--md-primary);
   outline-offset: 2px;
 }
+/* ==================== M3 Cards, Chips & Progress (Step 3) ==================== */
+.term-card {
+  background-color: var(--md-surface-container-low);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 20px;
+  padding: 14px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.term-card.semester-active {
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-primary) 28%, transparent);
+}
+
+.term-card .empty-dropzone {
+  background-color: transparent;
+  border: 1px dashed var(--md-outline-variant);
+  border-radius: 14px;
+  color: var(--md-on-surface-variant);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.course-chip {
+  background-color: var(--md-surface-container);
+  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 75%, transparent);
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.course-chip:hover {
+  border-color: var(--md-outline);
+  background-color: var(--md-surface-container-high);
+}
+
+.progress-track {
+  background-color: var(--md-surface-container-highest);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.btn-add-term-course {
+  background-color: var(--md-surface-container);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 9999px;
+  color: var(--md-on-surface);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-add-term-course:hover {
+  background-color: var(--md-primary-container);
+  border-color: var(--md-primary);
+  color: var(--md-on-primary-container);
+}
