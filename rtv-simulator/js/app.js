@@ -348,14 +348,23 @@
     const html = document.documentElement;
     const sun = document.getElementById("iconSun");
     const moon = document.getElementById("iconMoon");
+    const toggle = document.getElementById("btnThemeToggle");
     if (state.darkMode) {
       html.classList.add("dark");
       sun.classList.remove("hidden");
       moon.classList.add("hidden");
+      if (toggle) {
+        toggle.setAttribute("aria-pressed", "true");
+        toggle.setAttribute("title", "التبديل إلى الوضع الأبيض");
+      }
     } else {
       html.classList.remove("dark");
       sun.classList.add("hidden");
       moon.classList.remove("hidden");
+      if (toggle) {
+        toggle.setAttribute("aria-pressed", "false");
+        toggle.setAttribute("title", "التبديل إلى الوضع الداكن");
+      }
     }
   }
 
