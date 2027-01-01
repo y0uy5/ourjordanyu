@@ -725,7 +725,7 @@
                 </div>
                 <p class="text-xs font-semibold mt-1 leading-snug">${escapeHtml(c.name)}</p>
                 ${c.prereqs.length ? `<p class="text-[10px] text-muted mt-1">المتطلب: <span class="code-badge">${escapeHtml(c.prereqs.join("، "))}</span></p>` : ""}
-                ${isLocked ? `<p class="text-[10px] text-red-500 font-semibold mt-1 leading-snug">🔒 ${escapeHtml(check.reason)}</p>` : ""}
+               ${isLocked ? `<p class="text-[10px] badge-danger font-semibold mt-1 leading-snug">🔒 ${escapeHtml(check.reason)}</p>` : ""}
               </div>
               <button
                 type="button"
