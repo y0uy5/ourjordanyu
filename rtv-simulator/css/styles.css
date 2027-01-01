@@ -1,10 +1,7 @@
-/* ==========================================================================
-   محاكي الخطة الدراسية – قسم الإذاعة والتلفزيون (جامعة اليرموك)
-   ملف التنسيقات المخصصة والطباعة – Material Design 3
-   ========================================================================== */
+
 
 :root {
-  /* ألوان كتلة أردننا – الوضع الفاتح */
+  
   --md-primary: #102a43;
   --md-on-primary: #ffffff;
   --md-primary-container: #dbeafe;
@@ -21,18 +18,18 @@
   --md-error-container: #fee2e2;
   --md-on-error-container: #991b1b;
 
-  --md-surface: #eef2f6;                  /* خلفية الصفحة (أهدأ من #f8fafc) */
-  --md-surface-container-low: #f4f6f9;    /* البطاقات الثانوية */
-  --md-surface-container: #f9fafb;        /* البطاقات الرئيسية بدل الأبيض الصريح #ffffff */
-  --md-surface-container-high: #e5eaf0;   /* حقول الإدخال والتمييز */
-  --md-surface-container-highest: #d5dce4;/* خلفية شريط التقدم */
+  --md-surface: #eef2f6;                  
+  --md-surface-container-low: #f4f6f9;    
+  --md-surface-container: #f9fafb;        
+  --md-surface-container-high: #e5eaf0;   
+  --md-surface-container-highest: #d5dce4;
 
-  --md-on-surface: #1e293b;               /* نص أساسي ناعم بدل الأسود الحاد */
-  --md-on-surface-variant: #475569;       /* نص ثانوي واضح ومريح */
+  --md-on-surface: #1e293b;               
+  --md-on-surface-variant: #475569;       
   --md-outline: #94a3b8;
-  --md-outline-variant: #cbd5e1;          /* حدود أهدأ وأنعم */
+  --md-outline-variant: #cbd5e1;          
 
-  /* Compatibility aliases */
+  
   --bg-page: var(--md-surface);
   --bg-card: var(--md-surface-container);
   --bg-elevated: var(--md-surface-container-low);
@@ -42,7 +39,7 @@
 }
 
 html.dark {
-  /* ألوان كتلة أردننا – الوضع الليلي */
+  
   --md-primary: #38bdf8;
   --md-on-primary: #0b1d30;
   --md-primary-container: #1b3a5b;
@@ -70,7 +67,7 @@ html.dark {
   --md-outline: #6b7280;
   --md-outline-variant: #3e4042;
 
-  /* Compatibility aliases */
+  
   --bg-page: var(--md-surface);
   --bg-card: var(--md-surface-container);
   --bg-elevated: var(--md-surface-container-low);
@@ -92,7 +89,7 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* ==================== M3 Header, Hero & Toolbars ==================== */
+
 .m3-appbar {
   background-color: rgba(11, 29, 48, 0.98);
   backdrop-filter: blur(10px);
@@ -150,7 +147,7 @@ body {
   gap: 8px;
 }
 
-/* ==================== M3 Typography, Focus & Buttons ==================== */
+
 .m3-title {
   font-size: clamp(1.05rem, 1.5vw, 1.35rem);
   font-weight: 800;
@@ -207,7 +204,7 @@ body {
   outline-offset: 2px;
 }
 
-/* ==================== Surfaces & Containers ==================== */
+
 .surface-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -238,7 +235,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== Status Badges ==================== */
+
 .badge-neutral {
   background-color: var(--md-surface-container-high);
   color: var(--md-on-surface-variant);
@@ -268,7 +265,7 @@ html.dark .badge-online {
   color: #7dd3fc;
 }
 
-/* ==================== Terms, Category Cards & Progress ==================== */
+
 .term-card {
   background-color: var(--md-surface-container-low);
   border: 1px solid var(--md-outline-variant);
@@ -331,7 +328,7 @@ html.dark .badge-online {
   color: var(--md-on-primary-container);
 }
 
-/* ==================== Course Chips & Chain Highlights ==================== */
+
 .course-chip {
   background-color: var(--md-surface-container);
   border: 1px solid color-mix(in srgb, var(--md-outline-variant) 75%, transparent);
@@ -384,7 +381,7 @@ html.dark .badge-online {
   color: var(--md-on-error-container);
 }
 
-/* ألوان تمييز الفئات الست (موضوعة بعد .course-chip و .surface-elevated حتى لا يُلغى الشريط الجانبي الملوّن) */
+
 .cat-uni_req   { border-right: 4px solid #6366f1; }
 .cat-uni_elec  { border-right: 4px solid #a855f7; }
 .cat-col_req   { border-right: 4px solid #0ea5e9; }
@@ -399,7 +396,7 @@ html.dark .badge-online {
 .cat-bar-dept_req  { background-color: #10b981; }
 .cat-bar-dept_elec { background-color: #f59e0b; }
 
-/* ==================== Inputs, Selects, Modals & Toasts ==================== */
+
 input[type="search"],
 input[type="text"],
 select {
@@ -431,7 +428,7 @@ select:focus {
   box-shadow: 0 10px 28px color-mix(in srgb, #000000 22%, transparent);
 }
 
-/* ==================== Scrollbar & Responsive ==================== */
+
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -462,7 +459,7 @@ select:focus {
   }
 }
 
-/* ==================== Print & PDF Export ==================== */
+
 .print-only {
   display: none;
 }
@@ -525,7 +522,7 @@ select:focus {
     color: #4b5563 !important;
   }
 }
-/* ==================== M3 Visual Polish ==================== */
+
 .m3-kpi-grid .cat-card {
   display: flex;
   flex-direction: column;
