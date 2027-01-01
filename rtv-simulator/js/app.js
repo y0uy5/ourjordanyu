@@ -34,6 +34,9 @@
     activeTermId: "Y1S1",
     targetGradTermId: "Y4S2",
     startTermId: "Y1S1",
+    priorCompleted: [],
+    placementPassed: { arabic: false, english: false, computer: false },
+    onlineOverrides: {},
   };
 
   let draggedInfo = null;
