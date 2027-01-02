@@ -364,7 +364,7 @@
         const ltrSpan = document.createElement("span");
         ltrSpan.setAttribute("dir", "ltr");
         ltrSpan.className = "inline-flex items-baseline gap-1 whitespace-nowrap";
-        ltrSpan.style.unicode-bidi = "isolate";
+        ltrSpan.style.setProperty("unicode-bidi", "isolate");
 
         wrap.insertBefore(ltrSpan, totalEl);
         if (matchPrev) matchPrev.remove();
