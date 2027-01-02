@@ -149,16 +149,17 @@ window.RTV_DATA = {
   ],
 
   PRESET_PLAN: {
-  Y1S1: ["JRN 101", "RTV 111", "HUM 145", "HUM 124"],
-  Y1S2: ["PRA 112", "RTV 121", "HUM 146", "RTV 123", "RTV 101"],
-  Y1SU: ["JRN 141", "RTV 122", "SCI 102", "SA 100"],
-  Y2S1: ["ISS 130", "RTV 131", "SCI 108", "SCI 103", "HUM 121"],
-  Y2S2: ["PRA 201", "RTV 201", "RTV 242", "RTV 231", "ARAB 216"],
-  Y2SU: ["HUM 120", "RTV 232", "RTV 241"],
-  Y3S1: ["RTV 330", "RTV 321", "RTV 341", "JRN 384", "RTV 245"],
-  Y3S2: ["RTV 332", "JRN 211", "JRN 102", "MILT 100A", "JRN 411", "TOUR 232"],
-  Y3SU: ["RTV 322", "HUM 102"],
-  Y4S1: ["RTV 443", "RTV 431", "RTV 441", "RTV 421", "RTV 422"],
-  Y4S2: [],
+    Y1S1: ["JRN 101", "RTV 111", "HUM 145", "HUM 124"],
+    Y1S2: ["PRA 112", "RTV 121", "HUM 146", "RTV 123", "RTV 101"],
+    Y1SU: ["RTV 122", "SCI 102", "SA 100", "JRN 141"],
+    Y2S1: ["RTV 131", "SCI 108", "HUM 121", "RTV 201", "JRN 211"],
+    Y2S2: ["PRA 201", "RTV 242", "RTV 231", "ARAB 216", "SCI 103"],
+    Y2SU: ["HUM 120", "RTV 232", "RTV 241"],
+    Y3S1: ["RTV 330", "RTV 321", "RTV 341", "JRN 384", "MILT 100A", "JRN 281"],
+    Y3S2: ["RTV 332", "JRN 102", "JRN 411", "TOUR 232", "RTV 245"],
+    Y3SU: ["RTV 322", "HUM 102"],
+    Y4S1: ["RTV 443", "RTV 431", "RTV 441", "RTV 421", "RTV 422"],
+    Y4S2: []
+  },
 },
 };
