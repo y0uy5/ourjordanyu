@@ -1063,7 +1063,8 @@
         out.textContent = `لا توجد فصول دراسية ضمن الفترة المحددة (المتبقي: ${remainingHrs} ساعة).`;
         isValid = false;
       } else {
-        const summerAllocated = summerCount * state.summerCap;
+        const summerCapForCalc = state.summerCap <= 6 ? state.summerCap : 9;
+        const summerAllocated = summerCount * summerCapForCalc;
         const regularNeeded = Math.max(0, remainingHrs - summerAllocated);
 
         if (regularCount === 0) {
@@ -1072,7 +1073,7 @@
           const avg = (regularNeeded / regularCount).toFixed(1);
           const summerText =
             summerCount > 0
-              ? ` (مع احتساب ${summerCount} ${summerCount === 1 ? "فصل صيفي" : "فصول صيفية"} × ${state.summerCap} س)`
+              ? ` (مع احتساب ${summerCount} ${summerCount === 1 ? "فصل صيفي" : "فصول صيفية"} × ${summerCapForCalc} س)`
               : "";
           out.textContent = `تحتاج معدل ${avg} ساعة لكل فصل عادي متبقٍّ (${regularCount} فصول)${summerText} للتخرج في موعدك.`;
         }
