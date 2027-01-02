@@ -1054,40 +1054,28 @@
       out.textContent = "فصل التخرج المستهدف يجب أن يكون بعد فصل البداية.";
       isValid = false;
     } else {
-      const windowTerms = ordered.slice(startIdx, targetIdx + 1);
+     const windowTerms = ordered.slice(startIdx, targetIdx + 1);
       const regularCount = windowTerms.filter((t) => t.type === "regular").length;
       const summerTerms = windowTerms.filter((t) => t.type === "summer");
       const summerCount = summerTerms.length;
-      const hasTrainingDone = state.priorCompleted.includes("RTV 322");
 
-      // الساعات المخططة فعلياً في الفصول الصيفية ضمن النطاق
-      const plannedSummerHrs = summerTerms.reduce((sum, t) => sum + getTermHours(t.id), 0);
-
-      // خصم صيفي التدريب (6 ساعات) مرة واحدة فقط إذا لم يُنجز وكان هناك فصل صيفي ضمن النطاق
-      const trainingHrs = (!hasTrainingDone && summerCount > 0) ? 6 : 0;
-      const extraSummerCount = Math.max(0, summerCount - (trainingHrs > 0 ? 1 : 0));
-
-      // أي ساعات مخططة في الفصول الصيفية تتجاوز ساعات التدريب تُخصم من المتبقي على الفصول العادية
-      const extraSummerPlannedHrs = Math.max(0, plannedSummerHrs - trainingHrs);
-      const regularNeeded = Math.max(0, remainingHrs - trainingHrs - extraSummerPlannedHrs);
-
-      let extraNote = "";
-      if (trainingHrs > 0) {
-        extraNote = ` (بالإضافة إلى صيفي التدريب ${trainingHrs} ساعات`;
-        if (extraSummerCount > 0) {
-          extraNote += ` و${extraSummerCount} صيفي إضافي`;
-        }
-        extraNote += ")";
-      } else if (summerCount > 0) {
-        extraNote = ` (يتضمن ${summerCount} ${summerCount === 1 ? "فصل صيفي" : "فصول صيفية"})`;
-      }
-
-      if (regularCount === 0) {
-        out.textContent = `الفترة المحددة لا تحتوي على فصول عادية (المتبقي: ${remainingHrs} ساعة).`;
+      if (regularCount === 0 && summerCount === 0) {
+        out.textContent = `لا توجد فصول دراسية ضمن الفترة المحددة (المتبقي: ${remainingHrs} ساعة).`;
         isValid = false;
       } else {
-        const avg = (regularNeeded / regularCount).toFixed(1);
-        out.textContent = `تحتاج معدل ${avg} ساعة لكل فصل عادي متبقٍّ (${regularCount} فصول)${extraNote} للتخرج في موعدك.`;
+        const summerAllocated = summerCount * state.summerCap;
+        const regularNeeded = Math.max(0, remainingHrs - summerAllocated);
+
+        if (regularCount === 0) {
+          out.textContent = `الفترة تحتوي على ${summerCount} ${summerCount === 1 ? "فصل صيفي" : "فصول صيفية"} فقط (تغطي حتى ${summerAllocated} ساعة من أصل ${remainingHrs} ساعة).`;
+        } else {
+          const avg = (regularNeeded / regularCount).toFixed(1);
+          const summerText =
+            summerCount > 0
+              ? ` (مع احتساب ${summerCount} ${summerCount === 1 ? "فصل صيفي" : "فصول صيفية"} × ${state.summerCap} س)`
+              : "";
+          out.textContent = `تحتاج معدل ${avg} ساعة لكل فصل عادي متبقٍّ (${regularCount} فصول)${summerText} للتخرج في موعدك.`;
+        }
       }
     }
 
