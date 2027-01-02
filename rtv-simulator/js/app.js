@@ -364,7 +364,7 @@
         const ltrSpan = document.createElement("span");
         ltrSpan.setAttribute("dir", "ltr");
         ltrSpan.className = "inline-flex items-baseline gap-1 whitespace-nowrap";
-        ltrSpan.style.unicodeBidi = "isolate";
+        ltrSpan.style.unicode-bidi = "isolate";
 
         wrap.insertBefore(ltrSpan, totalEl);
         if (matchPrev) matchPrev.remove();
@@ -1056,14 +1056,30 @@
     } else {
       const windowTerms = ordered.slice(startIdx, targetIdx + 1);
       const regularCount = windowTerms.filter((t) => t.type === "regular").length;
+      const summerTerms = windowTerms.filter((t) => t.type === "summer");
+      const summerCount = summerTerms.length;
       const hasTrainingDone = state.priorCompleted.includes("RTV 322");
-      const summerInWindow = windowTerms.some((t) => t.type === "summer");
 
-      let regularNeeded = remainingHrs;
+      // الساعات المخططة فعلياً في الفصول الصيفية ضمن النطاق
+      const plannedSummerHrs = summerTerms.reduce((sum, t) => sum + getTermHours(t.id), 0);
+
+      // خصم صيفي التدريب (6 ساعات) مرة واحدة فقط إذا لم يُنجز وكان هناك فصل صيفي ضمن النطاق
+      const trainingHrs = (!hasTrainingDone && summerCount > 0) ? 6 : 0;
+      const extraSummerCount = Math.max(0, summerCount - (trainingHrs > 0 ? 1 : 0));
+
+      // أي ساعات مخططة في الفصول الصيفية تتجاوز ساعات التدريب تُخصم من المتبقي على الفصول العادية
+      const extraSummerPlannedHrs = Math.max(0, plannedSummerHrs - trainingHrs);
+      const regularNeeded = Math.max(0, remainingHrs - trainingHrs - extraSummerPlannedHrs);
+
       let extraNote = "";
-      if (!hasTrainingDone && summerInWindow) {
-        regularNeeded = Math.max(0, remainingHrs - 6);
-        extraNote = " (بالإضافة إلى صيفي التدريب 6 ساعات)";
+      if (trainingHrs > 0) {
+        extraNote = ` (بالإضافة إلى صيفي التدريب ${trainingHrs} ساعات`;
+        if (extraSummerCount > 0) {
+          extraNote += ` و${extraSummerCount} صيفي إضافي`;
+        }
+        extraNote += ")";
+      } else if (summerCount > 0) {
+        extraNote = ` (يتضمن ${summerCount} ${summerCount === 1 ? "فصل صيفي" : "فصول صيفية"})`;
       }
 
       if (regularCount === 0) {
