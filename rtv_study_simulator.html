@@ -136,15 +136,6 @@
           <span class="hidden sm:inline">الموقع الرئيسي</span>
         </a>
 
-        <button id="btnOpenPrior" type="button" class="m3-btn-filled inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 11l3 3L22 4" />
-            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
-          </svg>
-          <span>المواد المنجزة</span>
-          <span id="priorBadgeCount" class="px-2 py-0.5 rounded-full bg-white/20 dark:bg-black/20 text-[11px] font-extrabold code-badge">0</span>
-        </button>
-
         <button id="btnLoadPreset" type="button" class="m3-btn-tonal inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -225,6 +216,21 @@
         </div>
 
         <div class="xl:col-span-5 rounded-[20px] p-4 border divider-line bg-[var(--md-surface-container-low)] flex flex-col justify-between gap-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b divider-line">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold">نقطة انطلاق الطلاب غير المستجدين</p>
+              <p class="text-[11px] text-muted">حدّد المواد المنجزة وفصل البداية لحساب المعدل بدقة</p>
+            </div>
+            <button id="btnOpenPrior" type="button" class="m3-btn-filled inline-flex items-center gap-2 px-3.5 py-1.5 text-xs shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+              </svg>
+              <span>المواد المنجزة</span>
+              <span id="priorBadgeCount" class="px-2 py-0.5 rounded-full bg-white/20 dark:bg-black/20 text-[11px] font-extrabold code-badge">0</span>
+            </button>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="flex flex-col gap-1.5 min-w-0">
               <label for="startTermSelect" class="text-xs font-bold text-muted">فصل البداية</label>
@@ -236,7 +242,7 @@
             </div>
           </div>
 
-          <div class="rounded-2xl px-3.5 py-2.5 border divider-line bg-[var(--md-surface-container)]">
+          <div id="targetGradOutputWrap" class="rounded-2xl px-3.5 py-2.5 border divider-line bg-[var(--md-surface-container)]">
             <p id="targetGradOutput" class="text-xs font-semibold text-brand leading-relaxed"></p>
           </div>
         </div>
@@ -470,7 +476,7 @@
         </button>
       </div>
       <div class="p-5 space-y-5 text-sm">
-<div class="space-y-2">
+        <div class="space-y-2">
           <label for="inputRegularCap" class="flex items-center justify-between font-bold text-xs sm:text-sm">
             <span>سقف ساعات الفصل العادي (الأول/الثاني)</span>
             <span id="valRegularCap" class="badge-brand px-2.5 py-0.5 rounded-full text-xs code-badge">18</span>
